@@ -17,7 +17,7 @@ Hi! I am a third year PhD student in the <a href="http://www.di.ens.fr/willow">W
 Before my PhD, I did a Masters by Research at <a href="http://cvit.iiit.ac.in">CVIT, IIIT Hyderabad</a> with <a href="https://faculty.iiit.ac.in/~jawahar/index.html">C.V. Jawahar</a> and <a href="https://makarandtapaswi.github.io">Makarand Tapaswi</a>, working on video understanding. Earlier, I was a Research Assistant at <a href="https://iitgn.ac.in">IIT Gandhinagar</a> with <a href="https://shanmuga.people.iitgn.ac.in">Shanmuganathan Raman</a>, working on HDR image and video reconstruction.
 
 <p align="center">
-  <a href="./docs/Zeeshan_cv_2022.pdf">CV</a> /
+  <a href="./docs/Zeeshan_Khan_CV.pdf">CV</a> /
   <a href="https://scholar.google.com/citations?user=uvhBVYoAAAAJ&hl=en">Google Scholar</a> /
   <a href="https://github.com/zeeshank95">Github</a> /
   <a href="https://www.linkedin.com/in/khan-zeeshan-606-">LinkedIn</a> /
