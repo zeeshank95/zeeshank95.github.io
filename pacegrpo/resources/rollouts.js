@@ -31,46 +31,44 @@
         { id: 'libero', name: 'LIBERO‑Plus', speedup: 1, speed: 2, cams: [['main', '']], aspect: '1 / 1', labels: ['Base policy', 'After RL'],
           note: 'LIBERO-Plus perturbs the scene (camera, robot start, layout, background); both rollouts run the same perturbed episode and stop at success or at the suite\'s step limit.',
           tasks: [
-            { name: 'Spatial', scenes: [
-                { obj: 'Cosmos · Background', dir: 'libero/spatial_c_bg15', pol: 'cosmos', desc: 'Pick up the black bowl from the table center and place it on the plate · new background' },
-                { obj: 'Cosmos · Layout', dir: 'libero/spatial_c_lay34', pol: 'cosmos', desc: 'Pick up the black bowl next to the ramekin and place it on the plate · objects moved' },
-                { obj: 'π0.5 · Background', dir: 'libero/spatial_p_tb3', pol: 'pi05', desc: 'Pick up the black bowl next to the ramekin and place it on the plate · new background' } ] },
-            { name: 'Object', scenes: [
-                { obj: 'π0.5 · Camera', dir: 'libero/object_p_cam53', pol: 'pi05', desc: 'Pick up the bbq sauce and place it in the basket · camera moved' },
-                { obj: 'π0.5 · Layout', dir: 'libero/object_p_lay53', pol: 'pi05', desc: 'Pick up the ketchup and place it in the basket · objects moved' },
-                { obj: 'Cosmos · Layout', dir: 'libero/object_c_lay31', pol: 'cosmos', desc: 'Pick up the cream cheese and place it in the basket · objects moved' },
-                { obj: 'Cosmos · Robot start', dir: 'libero/object_c_rob315', pol: 'cosmos', desc: 'Pick up the ketchup and place it in the basket · different robot start' } ] },
-            { name: 'Goal', scenes: [
-                { obj: 'Cosmos · Camera', dir: 'libero/goal_c_cam69', pol: 'cosmos', desc: 'Put the bowl on top of the cabinet · camera moved' },
-                { obj: 'Cosmos · Background', dir: 'libero/goal_c_bg3', pol: 'cosmos', desc: 'Turn on the stove · new background' },
-                { obj: 'Cosmos · Robot start', dir: 'libero/goal_c_rob211', pol: 'cosmos', desc: 'Open the middle drawer of the cabinet · different robot start' },
-                { obj: 'π0.5 · Robot start', dir: 'libero/goal_p_rob488', pol: 'pi05', desc: 'Turn on the stove · different robot start' } ] },
             { name: 'Long', scenes: [
                 { obj: 'π0.5 · Camera', dir: 'libero/long_p_cam355', pol: 'pi05', desc: 'Put the yellow and white mug in the microwave and close it · camera moved' },
                 { obj: 'Cosmos · Camera', dir: 'libero/long_c_cam351', pol: 'cosmos', desc: 'Put the yellow and white mug in the microwave and close it · camera moved' },
                 { obj: 'π0.5 · Layout', dir: 'libero/long_p_add14', pol: 'pi05', desc: 'Turn on the stove and put the moka pot on it · objects added' },
                 { obj: 'Cosmos · Background', dir: 'libero/long_c_tb20', pol: 'cosmos', desc: 'Put both moka pots on the stove · new background' },
-                { obj: 'π0.5 · Camera ', dir: 'libero/long_p_book', pol: 'pi05', desc: 'Pick up the book and place it in the back compartment of the caddy · camera moved' } ] } ] },
+                { obj: 'π0.5 · Camera ', dir: 'libero/long_p_book', pol: 'pi05', desc: 'Pick up the book and place it in the back compartment of the caddy · camera moved' } ] },
+            { name: 'Goal', scenes: [
+                { obj: 'Cosmos · Camera', dir: 'libero/goal_c_cam69', pol: 'cosmos', desc: 'Put the bowl on top of the cabinet · camera moved' },
+                { obj: 'π0.5 · Camera', dir: 'libero/goal_p_cam65', pol: 'pi05', desc: 'Put the bowl on top of the cabinet · camera moved' },
+                { obj: 'Cosmos · Background', dir: 'libero/goal_c_bg3', pol: 'cosmos', desc: 'Turn on the stove · new background' },
+                { obj: 'π0.5 · Robot start', dir: 'libero/goal_p_rob488', pol: 'pi05', desc: 'Turn on the stove · different robot start' },
+                { obj: 'Cosmos · Robot start', dir: 'libero/goal_c_rob211', pol: 'cosmos', desc: 'Open the middle drawer of the cabinet · different robot start' } ] },
+            { name: 'Object', scenes: [
+                { obj: 'π0.5 · Camera', dir: 'libero/object_p_cam53', pol: 'pi05', desc: 'Pick up the bbq sauce and place it in the basket · camera moved' },
+                { obj: 'Cosmos · Layout', dir: 'libero/object_c_lay31', pol: 'cosmos', desc: 'Pick up the cream cheese and place it in the basket · objects moved' },
+                { obj: 'π0.5 · Layout', dir: 'libero/object_p_lay53', pol: 'pi05', desc: 'Pick up the ketchup and place it in the basket · objects moved' } ] },
+            { name: 'Spatial', scenes: [
+                { obj: 'Cosmos · Background', dir: 'libero/spatial_c_bg15', pol: 'cosmos', desc: 'Pick up the black bowl from the table center and place it on the plate · new background' },
+                { obj: 'π0.5 · Background', dir: 'libero/spatial_p_tb3', pol: 'pi05', desc: 'Pick up the black bowl next to the ramekin and place it on the plate · new background' },
+                { obj: 'Cosmos · Layout', dir: 'libero/spatial_c_lay34', pol: 'cosmos', desc: 'Pick up the black bowl next to the ramekin and place it on the plate · objects moved' } ] } ] },
         { id: 'dexsuite', name: 'DexSuite', speedup: 1, speed: 2, cams: [['main', '']], aspect: '16 / 9', labels: ['Base policy', 'After RL'],
           note: 'DexSuite: a Franka arm with an Allegro hand. Both rollouts start from the same scene and stop at success or at the step limit.',
           tasks: [
-            { name: 'Fruits in bowl', scenes: [
-                { obj: 'Cosmos · A', dir: 'dexsuite/fruit_c_s0e03', pol: 'cosmos', desc: 'Put both fruits in the bowl' },
-                { obj: 'Cosmos · B', dir: 'dexsuite/fruit_c_s2e21', pol: 'cosmos', desc: 'Put both fruits in the bowl' },
-                { obj: 'π0.5 · A', dir: 'dexsuite/fruit_p_s0e25', pol: 'pi05', desc: 'Put both fruits in the bowl' },
-                { obj: 'π0.5 · B', dir: 'dexsuite/fruit_p_s1e44', pol: 'pi05', desc: 'Put both fruits in the bowl' } ] },
-            { name: 'Mug in rack', scenes: [
-                { obj: 'Cosmos · A', dir: 'dexsuite/mug_c_s0e48', pol: 'cosmos', desc: 'Put the mug in the dish rack' },
-                { obj: 'Cosmos · B', dir: 'dexsuite/mug_c_s2e39', pol: 'cosmos', desc: 'Put the mug in the dish rack' },
-                { obj: 'π0.5 · A', dir: 'dexsuite/mug_p_s2e35', pol: 'pi05', desc: 'Put the mug in the dish rack' },
-                { obj: 'π0.5 · B', dir: 'dexsuite/mug_p_s2e02', pol: 'pi05', desc: 'Put the mug in the dish rack' } ] },
             { name: 'Stack cubes', scenes: [
                 { obj: 'Cosmos · A', dir: 'dexsuite/stack_c_s0e34', pol: 'cosmos', desc: 'Stack the three cubes' },
                 { obj: 'Cosmos · B', dir: 'dexsuite/stack_c_s1e26', pol: 'cosmos', desc: 'Stack the three cubes' } ] },
-            { name: 'Lift cube', scenes: [
-                { obj: 'Cosmos · A', dir: 'dexsuite/lift_c_s0e48', pol: 'cosmos', desc: 'Lift the cube to the red sphere' },
-                { obj: 'π0.5 · A', dir: 'dexsuite/lift_p_s1e03', pol: 'pi05', desc: 'Lift the cube to the red sphere' },
-                { obj: 'π0.5 · B', dir: 'dexsuite/lift_p_s2e02', pol: 'pi05', desc: 'Lift the cube to the red sphere' } ] } ] },
+            { name: 'Drill to target', scenes: [
+                { obj: 'π0.5 · A', dir: 'dexsuite/drill_p_s2e43', pol: 'pi05', desc: 'Pick up the drill and touch the target with its tip · the base policy stops 15 cm short' },
+                { obj: 'π0.5 · B', dir: 'dexsuite/drill_p_s2e26', pol: 'pi05', desc: 'Pick up the drill and touch the target with its tip · the base policy stops 8 cm short' } ] },
+            { name: 'Pan off the stove', scenes: [
+                { obj: 'π0.5', dir: 'dexsuite/pan_p_s1e15', pol: 'pi05', desc: 'Lift the pan off the hot plate and put it on the mat' },
+                { obj: 'Cosmos', dir: 'dexsuite/pan_c_s2e42', pol: 'cosmos', desc: 'Lift the pan off the hot plate and put it on the mat' } ] },
+            { name: 'Mug in rack', scenes: [
+                { obj: 'Cosmos', dir: 'dexsuite/mug_c_s0e48', pol: 'cosmos', desc: 'Put the mug in the dish rack' },
+                { obj: 'π0.5 · A', dir: 'dexsuite/mug_p_s2e35', pol: 'pi05', desc: 'Put the mug in the dish rack' },
+                { obj: 'π0.5 · B', dir: 'dexsuite/mug_p_s2e02', pol: 'pi05', desc: 'Put the mug in the dish rack' } ] },
+            { name: 'Fruits in bowl', scenes: [
+                { obj: 'Cosmos', dir: 'dexsuite/fruit_c_s0e03', pol: 'cosmos', desc: 'Put both fruits in the bowl' } ] } ] },
         { id: 'real', name: 'Real UR5', cams: [['main', '']], aspect: '16 / 9', labels: ['Imitation policy', 'After PACE‑GRPO'],
           speedup: 2, speed: 4,
           note: 'Real UR5, same object layout for both rollouts, recorded minutes apart; RL ran only in the simulation twin. A, B, C are object layouts.',
