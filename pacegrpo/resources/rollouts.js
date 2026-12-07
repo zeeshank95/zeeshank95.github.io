@@ -57,18 +57,22 @@
             { name: 'Stack cubes', scenes: [
                 { obj: 'Cosmos · A', dir: 'dexsuite/stack_c_s0e34', pol: 'cosmos', desc: 'Stack the three cubes' },
                 { obj: 'Cosmos · B', dir: 'dexsuite/stack_c_s1e26', pol: 'cosmos', desc: 'Stack the three cubes' } ] },
-            { name: 'Drill to target', scenes: [
-                { obj: 'π0.5 · A', dir: 'dexsuite/drill_p_s2e43', pol: 'pi05', desc: 'Pick up the drill and touch the target with its tip · the base policy stops 15 cm short' },
-                { obj: 'π0.5 · B', dir: 'dexsuite/drill_p_s2e26', pol: 'pi05', desc: 'Pick up the drill and touch the target with its tip · the base policy stops 8 cm short' } ] },
+            { name: 'Mug in rack', scenes: [
+                { obj: 'Cosmos · A', dir: 'dexsuite/mug_c_s0e48', pol: 'cosmos', desc: 'Put the mug in the dish rack' },
+                { obj: 'π0.5 · A', dir: 'dexsuite/mug_p_s2e35', pol: 'pi05', desc: 'Put the mug in the dish rack' },
+                { obj: 'Cosmos · B', dir: 'dexsuite/mug_c_s2e39', pol: 'cosmos', desc: 'Put the mug in the dish rack' },
+                { obj: 'π0.5 · B', dir: 'dexsuite/mug_p_s2e02', pol: 'pi05', desc: 'Put the mug in the dish rack' } ] },
+            { name: 'Fruits in bowl', scenes: [
+                { obj: 'Cosmos · A', dir: 'dexsuite/fruit_c_s0e03', pol: 'cosmos', desc: 'Put both fruits in the bowl' },
+                { obj: 'π0.5 · A', dir: 'dexsuite/fruit_p_s0e25', pol: 'pi05', desc: 'Put both fruits in the bowl' },
+                { obj: 'Cosmos · B', dir: 'dexsuite/fruit_c_s2e21', pol: 'cosmos', desc: 'Put both fruits in the bowl' },
+                { obj: 'π0.5 · B', dir: 'dexsuite/fruit_p_s1e44', pol: 'pi05', desc: 'Put both fruits in the bowl' } ] },
             { name: 'Pan off the stove', scenes: [
                 { obj: 'π0.5', dir: 'dexsuite/pan_p_s1e15', pol: 'pi05', desc: 'Lift the pan off the hot plate and put it on the mat' },
                 { obj: 'Cosmos', dir: 'dexsuite/pan_c_s2e42', pol: 'cosmos', desc: 'Lift the pan off the hot plate and put it on the mat' } ] },
-            { name: 'Mug in rack', scenes: [
-                { obj: 'Cosmos', dir: 'dexsuite/mug_c_s0e48', pol: 'cosmos', desc: 'Put the mug in the dish rack' },
-                { obj: 'π0.5 · A', dir: 'dexsuite/mug_p_s2e35', pol: 'pi05', desc: 'Put the mug in the dish rack' },
-                { obj: 'π0.5 · B', dir: 'dexsuite/mug_p_s2e02', pol: 'pi05', desc: 'Put the mug in the dish rack' } ] },
-            { name: 'Fruits in bowl', scenes: [
-                { obj: 'Cosmos', dir: 'dexsuite/fruit_c_s0e03', pol: 'cosmos', desc: 'Put both fruits in the bowl' } ] } ] },
+            { name: 'Lift cube', scenes: [
+                { obj: 'π0.5 · A', dir: 'dexsuite/lift_p_s1e03', pol: 'pi05', desc: 'Lift the cube to the red sphere' },
+                { obj: 'π0.5 · B', dir: 'dexsuite/lift_p_s2e02', pol: 'pi05', desc: 'Lift the cube to the red sphere' } ] } ] },
         { id: 'real', name: 'Real UR5', cams: [['main', '']], aspect: '16 / 9', labels: ['Imitation policy', 'After PACE‑GRPO'],
           speedup: 2, speed: 4,
           note: 'Real UR5, same object layout for both rollouts, recorded minutes apart; RL ran only in the simulation twin. A, B, C are object layouts.',
