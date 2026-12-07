@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js): the same tag as on the ComposeAnything and DeFlowCritic pages; delete this block to drop analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-W1LDHVTXGV"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-W1LDHVTXGV');
+    </script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.ico" type="image/x-icon"/>
+    <meta name="description" content="PACE-GRPO: Rethinking Exploration in Online RL with Diffusion-Based Robot Policies">
+    <meta name="author" content="WILLOW team">
+    <meta property="og:title" content="Rethinking Exploration in Online RL with Diffusion-Based Robot Policies">
+    <meta property="og:description" content="PACE-GRPO perturbs the executed action, holds the offset over consecutive decisions and confines it to a short window. It improves a world action model and a vision-language-action model on RoboCasa, LIBERO-Plus, DexSuite and a real UR5.">
+    <meta property="og:image" content="https://zeeshank95.github.io/pacegrpo/resources/figs/teaser.png">
+    <meta property="og:url" content="https://zeeshank95.github.io/pacegrpo/">
+    <title>PACE-GRPO: Rethinking Exploration in Online RL with Diffusion-Based Robot Policies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1d2433;
+            --ink-2: #4a5263;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --soft: #f5f8f6;
+            --accent: #2b7a51;      /* the green of the paper's figures */
+            --accent-2: #58ac7f;
+            --tag: #e4f2ea;
+            --ours: #eef6f1;
+            --base: #f4cc8c;        /* base policy, as in the figures */
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: #ffffff;
+            color: var(--ink);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        img, video { max-width: 100%; }
+
+        .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+        .narrow { max-width: 820px; margin-left: auto; margin-right: auto; }
+
+        /* ---------- hero ---------- */
+        .hero {
+            text-align: center;
+            padding: 56px 0 30px;
+            background: linear-gradient(180deg, #f1f8f4 0%, #ffffff 100%);
+            border-bottom: 1px solid var(--line);
+        }
+        .venue-badge {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            border: 1px solid rgba(43, 122, 81, 0.35);
+            border-radius: 999px;
+            padding: 4px 14px;
+            margin-bottom: 18px;
+            background: #fff;
+        }
+        .wordmark {
+            font-size: 56px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            margin: 0;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .title {
+            font-size: 28px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin: 10px auto 0;
+            max-width: 820px;
+            color: var(--ink);
+        }
+        .authors {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 34px;
+            font-size: 18px;
+            font-weight: 500;
+            margin-top: 26px;
+        }
+        .authors a { color: #1a56a8; }
+        .authors .grp { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px 34px; }
+        .authors sup { font-size: 12px; margin-left: 1px; }
+        .affiliation {
+            color: var(--ink-2);
+            font-size: 15px;
+            margin-top: 6px;
+        }
+        .equal { color: var(--muted); font-size: 13px; margin-top: 2px; }
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 22px;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 20px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .pill:hover { background: #000; text-decoration: none; }
+        .pill svg { width: 16px; height: 16px; fill: currentColor; }
+        .pill.soon {
+            background: #e9ebef;
+            color: var(--muted);
+            pointer-events: none;
+        }
+        .pill .tag {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.8;
+        }
+
+        /* ---------- highlights: where / how / when ---------- */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 30px;
+        }
+        .stat {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px 20px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .stat .axis {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .stat .head {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+            min-height: 2.5em;
+            margin-top: 2px;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .stat .txt {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--ink-2);
+            margin-top: 6px;
+            line-height: 1.45;
+        }
+
+        /* ---------- sections ---------- */
+        section { padding: 48px 0; }
+        section + section { border-top: 1px solid var(--line); }
+        section.tint { background: var(--soft); }
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            text-align: center;
+            margin: 0 0 22px;
+        }
+        h2::after {
+            content: "";
+            display: block;
+            width: 44px;
+            height: 3px;
+            margin: 10px auto 0;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+        p { margin: 0 0 14px; }
+        sub, sup { line-height: 0; }
+        .abstract p { text-align: justify; hyphens: auto; }
+
+        /* ---------- figure cards ---------- */
+        .fcard {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px 22px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        }
+        .fcard img { display: block; width: 100%; height: auto; }
+        .fcap { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); text-align: left; }
+        .fcap b { color: var(--ink); }
+
+        /* ---------- method / result cards ---------- */
+        .step-tag {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: var(--tag);
+            border-radius: 6px;
+            padding: 2px 8px;
+            margin: 0 0 6px;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        }
+        .card + .card { margin-top: 22px; }
+        .card h3 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+        .card .fig { display: block; width: 100%; height: auto; margin: 16px 0 18px; }
+        .card .vid { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
+        .card .fig.mid { max-width: 560px; margin-left: auto; margin-right: auto; }
+        .card .fig.wide-pad { margin-top: 10px; }
+        .card p { color: var(--ink-2); }
+        .card p:last-child { margin-bottom: 0; }
+        .card .table-wrap { margin-top: 4px; }
+        .card .tcap { margin-top: 10px; }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        .steps .n {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .steps h4 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--ink); }
+        .steps p { font-size: 15px; margin: 0; }
+        .pair { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; align-items: end; margin: 16px 0 6px; }
+        .pair figure { margin: 0; }
+        .pair img { display: block; width: 100%; height: auto; border-radius: 8px; }
+        .pair figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 6px; }
+        .side { display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 22px; align-items: center; }
+        .res-table.compact th, .res-table.compact td { padding: 6px 9px; }
+        .res-table.compact td.sep, .res-table.compact th.sep { padding-left: 18px; }
+        .side .fig { margin: 0; }
+        @media (max-width: 860px) {
+            .steps, .pair, .side { grid-template-columns: 1fr; }
+        }
+
+        /* ---------- tables ---------- */
+        .tcap {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13.5px;
+            margin: 10px auto 0;
+            max-width: 820px;
+        }
+        .table-wrap { overflow-x: auto; margin-top: 14px; }
+        .res-table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-size: 14.5px;
+            white-space: nowrap;
+            background: #fff;
+        }
+        .res-table td:not(:first-child) { font-variant-numeric: tabular-nums; }
+        .res-table th, .res-table td { padding: 6px 14px; text-align: center; }
+        .res-table th { font-weight: 600; }
+        .res-table th:first-child, .res-table td:first-child { text-align: left; }
+        .res-table thead { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+        .res-table tbody { border-bottom: 2px solid var(--ink); }
+        .res-table tr.group td { border-top: 1px solid #c9ccd3; }
+        .res-table tr.ours td { background: var(--ours); }
+        .res-table th.grp { border-bottom: 1px solid #c9ccd3; }
+        .res-table td.gain { color: var(--accent); font-weight: 600; }
+        .res-table td.loss { color: var(--muted); }
+        .res-table .sub { color: var(--muted); font-size: 12.5px; }
+        .res-table td.sep, .res-table th.sep { padding-left: 26px; }
+
+        /* ---------- not filled in yet: remove before going live ---------- */
+        .todo {
+            display: inline-block;
+            background: #fff4d6;
+            color: #8a5a00;
+            border: 1px dashed #e0b84d;
+            border-radius: 6px;
+            padding: 1px 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .todo-box {
+            border: 2px dashed #e0b84d;
+            background: #fffaf0;
+            color: #8a5a00;
+            border-radius: 12px;
+            padding: 34px 20px;
+            text-align: center;
+            font-size: 14.5px;
+            margin-top: 14px;
+        }
+
+        /* ---------- bibtex ---------- */
+        .bib {
+            position: relative;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            margin: 0;
+        }
+        .copy {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font: 600 12px "Inter", sans-serif;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .copy:hover { background: rgba(255, 255, 255, 0.2); }
+
+        /* ---------- footer ---------- */
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 30px 0 36px;
+            background: #fff;
+        }
+        .logos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px 60px;
+        }
+        .fine h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+        .fine p {
+            font-size: 14px;
+            color: var(--ink-2);
+            text-align: justify;
+            hyphens: auto;
+            margin-bottom: 22px;
+        }
+        .fine p:last-child { margin-bottom: 0; }
+
+        @media (max-width: 760px) {
+            .wordmark { font-size: 40px; }
+            .title { font-size: 21px; }
+            .authors { font-size: 16px; gap: 4px 20px; }
+            .authors .grp { gap: 4px 20px; }
+            .stats { grid-template-columns: 1fr; }
+            .stat .head { min-height: 0; }
+            section { padding: 36px 0; }
+            .fcard { padding: 12px; border-radius: 12px; }
+            .card { padding: 16px; }
+            .res-table { font-size: 12px; }
+            .res-table th, .res-table td { padding: 4px 7px; }
+            .res-table td.sep, .res-table th.sep { padding-left: 12px; }
+            .bib { padding-top: 46px; }
+        }
+        .fcard img, .card .fig, .pair img { cursor: zoom-in; }
+
+        /* ---------- before / after RL viewer (resources/rollouts.js) ---------- */
+        #rollouts { --lane-x: 66px; }
+        .seg { display: inline-flex; background: #eef0f3; border-radius: 999px; padding: 3px; gap: 2px; }
+        .seg button {
+            font: 600 13px "Inter", sans-serif; color: var(--ink-2); background: transparent; border: 0;
+            border-radius: 999px; padding: 6px 14px; cursor: pointer; white-space: nowrap;
+        }
+        .seg button:hover { color: var(--ink); }
+        .seg button[aria-selected="true"], .seg button[aria-pressed="true"] {
+            background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12);
+        }
+        .seg.small button { font-size: 12px; padding: 4px 10px; }
+        .rv-bench { margin-top: 14px; }
+        .rv-soon {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+            background: #e6e8ec; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px;
+        }
+        .rv-tasks { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+        .rv-task {
+            font: 600 14px "Inter", sans-serif; color: var(--muted); background: none; border: 0; cursor: pointer;
+            padding: 8px 0 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; white-space: nowrap;
+        }
+        .rv-task:hover { color: var(--ink); }
+        .rv-task[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent-2); }
+        .rv-picker { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 16px; min-height: 104px; }
+        .rv-chip.ph { cursor: default; }
+        .rv-glabel { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+        .rv-chips { display: flex; gap: 8px; }
+        .rv-chip {
+            display: flex; flex-direction: column; align-items: center; gap: 5px; width: 96px; padding: 0; border: 0; text-align: center; line-height: 1.3;
+            background: none; cursor: pointer; font: 500 12px "Inter", sans-serif; color: var(--ink-2);
+        }
+        .rv-chip img, .rv-thumb-ph {
+            display: block; width: 78px; height: 78px; object-fit: cover; border-radius: 10px;
+            outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .15s, opacity .15s; opacity: 0.72;
+        }
+        .rv-thumb-ph { background: repeating-linear-gradient(135deg, #eef0f3 0 8px, #f6f7f9 8px 16px); }
+        .rv-chip:hover img, .rv-chip:hover .rv-thumb-ph { opacity: 1; }
+        .rv-chip[aria-selected="true"] { color: var(--ink); font-weight: 700; }
+        .rv-chip[aria-selected="true"] img, .rv-chip[aria-selected="true"] .rv-thumb-ph { opacity: 1; outline-color: var(--accent-2); }
+        .rv-chip:focus-visible { outline: none; }
+        .rv-chip:focus-visible img, .rv-chip:focus-visible .rv-thumb-ph { outline-color: var(--ink); }
+        .rv-view video { cursor: pointer; }
+        .rv-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .rv-pane { margin: 0; min-width: 0; }
+        .rv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; min-height: 26px; }
+        .rv-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+        .rv-pane.rl .rv-name { color: var(--accent); }
+        .rv-outcome { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+        .rv-outcome.ok { color: #fff; background: var(--accent); }
+        .rv-outcome.fail { color: #a12a2a; background: #fbe9e9; }
+        .rv-views { display: grid; grid-template-columns: 1fr; gap: 6px; }
+        .rv-views.three { grid-template-columns: repeat(3, 1fr); }
+        .rv-view { position: relative; aspect-ratio: var(--rv-aspect, 1 / 1); border-radius: 12px; overflow: hidden; background: #e9ecef; }
+        .rv-views.three .rv-view { border-radius: 8px; }
+        .rv-view video { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .rv-pane.rl .rv-view { box-shadow: inset 0 0 0 0 var(--accent-2); }
+        .rv-pane.rl .rv-view.done { box-shadow: 0 0 0 3px var(--accent-2); }
+        .rv-cam, .rv-end {
+            position: absolute; font: 600 11.5px "Inter", sans-serif; border-radius: 6px; padding: 2px 7px;
+            pointer-events: none; letter-spacing: 0.02em;
+        }
+        .rv-cam { left: 8px; bottom: 8px; color: #fff; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
+        .rv-end { right: 8px; top: 8px; color: #fff; }
+        .rv-speedtag {
+            position: absolute; right: 8px; bottom: 8px; font: 700 12px "Inter", sans-serif; color: #fff;
+            background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); border-radius: 999px; padding: 2px 8px; pointer-events: none;
+        }
+        .rv-pane.rl .rv-end { background: var(--accent); }
+        .rv-pane.base .rv-end { background: #b42323; }
+        .rv-views.three .rv-end { font-size: 10.5px; }
+        .rv-ph {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            border: 2px dashed #cfd4dc; border-radius: inherit;
+            background: repeating-linear-gradient(135deg, #f3f4f6 0 12px, #f8f9fa 12px 24px);
+            color: var(--muted); font-size: 14px; font-weight: 600;
+        }
+        .rv-bar { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+        .rv-play {
+            flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+            background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .rv-play:disabled { background: #c9ced6; cursor: default; }
+        .rv-play svg { width: 14px; height: 14px; fill: currentColor; }
+        .rv-play .i-play { display: none; }
+        .rv-play.paused .i-play { display: block; }
+        .rv-play.paused .i-pause { display: none; }
+        .rv-time { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-2); min-width: 84px; }
+        .rv-tl { position: relative; flex: 1 1 260px; min-width: 200px; }
+        .rv-track { position: relative; display: grid; gap: 6px; }
+        .rv-lane { position: relative; height: 14px; padding-left: var(--lane-x); }
+        .rv-lname { position: absolute; left: 0; top: -2px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+        .rv-lane::before { content: ""; position: absolute; left: var(--lane-x); right: 0; top: 5px; height: 4px; border-radius: 2px; background: #eef0f3; }
+        .rv-fill { position: absolute; left: var(--lane-x); top: 5px; height: 4px; border-radius: 2px; max-width: calc(100% - var(--lane-x)); }
+        .rv-lane.base .rv-fill { background: #b9bfca; }
+        .rv-lane.rl .rv-fill { background: var(--accent-2); }
+        .rv-mark {
+            position: absolute; top: -3px; transform: translateX(-50%);
+            width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; color: #fff;
+        }
+        .rv-mark.ok { background: var(--accent); }
+        .rv-mark.fail { background: #b42323; }
+        .rv-head-line { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; pointer-events: none; }
+        .rv-scrub { position: absolute; left: var(--lane-x); right: 0; top: -6px; bottom: -6px; width: calc(100% - var(--lane-x)); margin: 0; opacity: 0; cursor: pointer; }
+        .rv-tools { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        #rollouts .tcap { text-align: left; margin: 14px 0 0; max-width: none; }
+        #rollouts.rv-empty .rv-bar { display: none; }
+        #rollouts.one-cam .rv-cams { display: none; }
+        .rv-view.ph { aspect-ratio: 16 / 6; }
+        #rollouts.one-cam[data-bench="libero"] .rv-stage { max-width: 860px; margin-left: auto; margin-right: auto; }
+        @media (max-width: 700px) {
+            #rollouts { --lane-x: 58px; }
+            .rv-stage { gap: 10px; }
+            .rv-picker { flex-wrap: nowrap; overflow-x: auto; gap: 18px; padding: 4px 2px 6px; margin: 14px -16px 12px; padding-left: 16px;
+                         scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+            .rv-picker::-webkit-scrollbar { display: none; }
+            .rv-tasks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 18px; }
+            .rv-tasks::-webkit-scrollbar { display: none; }
+            .rv-bench { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+            .rv-bench::-webkit-scrollbar { display: none; }
+            .rv-chip { scroll-snap-align: start; }
+            .rv-chip, .rv-chip img, .rv-thumb-ph { width: 64px; }
+            .rv-chip img, .rv-thumb-ph { height: 64px; }
+            .rv-cams button[data-cam="all"] { display: none; }
+            .rv-tools { margin-left: 0; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="hero">
+    <div class="wrap">
+        <h1 class="wordmark">PACE-GRPO</h1>
+        <div class="title">Rethinking Exploration in Online RL with Diffusion-Based Robot Policies</div>
+
+        <!-- two groups: one line when it fits, otherwise first three / last two -->
+        <div class="authors">
+            <span class="grp">
+                <span><a href="https://zeeshank95.github.io" target="_blank">Zeeshan Khan</a><sup>*</sup></span>
+                <span><a href="https://jlopetegui98.github.io/index.html" target="_blank">Javier Alejandro Lopetegui Gonzalez</a><sup>*</sup></span>
+                <a href="https://paulpacaud.com" target="_blank">Paul Pacaud</a>
+            </span>
+            <span class="grp">
+                <a href="https://cshizhe.github.io/" target="_blank">Shizhe Chen</a>
+                <a href="https://cordeliaschmid.github.io/" target="_blank">Cordelia Schmid</a>
+            </span>
+        </div>
+        <div class="affiliation">Inria, École normale supérieure, CNRS, PSL Research University</div>
+        <div class="equal"><sup>*</sup>Equal contribution</div>
+
+        <!-- TODO: once the paper is on arXiv, turn the Paper pill into
+             <a class="pill" href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank"> ... Paper </a>
+             and do the same for Code when it is public -->
+        <div class="links">
+            <span class="pill soon">
+                <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM8 12h8v1.5H8V12zm0 3.5h8V17H8v-1.5z"/></svg>
+                Paper <span class="tag">soon</span>
+            </span>
+            <span class="pill soon">
+                <svg viewBox="0 0 24 24"><path d="M8.7 16.6 4.1 12l4.6-4.6L7.3 6 1.3 12l6 6 1.4-1.4zm6.6 0 4.6-4.6-4.6-4.6L16.7 6l6 6-6 6-1.4-1.4z"/></svg>
+                Code <span class="tag">soon</span>
+            </span>
+            <a class="pill" href="#video">
+                <svg viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v2.5l4-2.5v10l-4-2.5V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+                Video
+            </a>
+            <a class="pill" href="#bib">
+                <svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z"/></svg>
+                BibTeX
+            </a>
+        </div>
+    </div>
+</header>
+
+<section id="teaser">
+    <div class="wrap">
+        <div class="fcard">
+            <img src="resources/figs/teaser.png" alt="(a) the three axes of structured exploration; (b, c) a real UR5 misses the banana before RL and grasps it after; (d) mean success before and after PACE-GRPO for pi0.5 and Cosmos Policy on RoboCasa, LIBERO-Plus and DexSuite">
+            <p class="fcap">
+                <b>PACE-GRPO improves generalist robot policies with sparse rewards.</b>
+                <b>(a)</b> PACE-GRPO explores in a structured way: perturbations are added to the denoised output of the policy (where), kept coherent across consecutive action chunks (how) and confined to a short window of the episode (when).
+                <b>(b, c)</b> On a real UR5 and the same object layout, the imitation policy approaches the banana in a wrong pose and misses the grasp (b); the same policy fine-tuned with PACE-GRPO in a digital twin of the scene corrects the behavior and succeeds (c).
+                <b>(d)</b> Average success rate of Cosmos Policy (right) and &pi;<sub>0.5</sub> (left) before and after PACE-GRPO training, with one multi-task adapter per benchmark: RoboCasa (24 tasks), LIBERO-Plus (40 tasks) and DexSuite (9 Allegro-hand tasks).
+            </p>
+        </div>
+    </div>
+</section>
+
+<section id="abstract">
+    <div class="wrap narrow">
+        <h2>Abstract</h2>
+        <div class="abstract">
+            <p>Reinforcement learning (RL) offers a promising approach to post-training diffusion-based generalist robot policies through interaction. However, exploration spans a high-dimensional space across denoising steps, action chunks, and task episodes, making useful behavioral variations difficult to discover. Guided by an inference-time study of pretrained policies, we propose PACE-GRPO (Persistent Action perturbations for Concentrated Exploration), a GRPO-based framework that structures exploration along three dimensions. Output-space perturbation injects noise into the final action output while keeping denoising deterministic. Temporally coherent perturbation applies one action offset to all the actions of a chunk and carries it over to the following chunks. Windowed exploration confines perturbations to a short interval within each episode. We evaluate PACE-GRPO with a world action model, Cosmos Policy, and a vision-language-action model, &pi;<sub>0.5</sub>, on RoboCasa, LIBERO-Plus, DexSuite and a real robot. In the multi-task setting, PACE-GRPO outperforms DSRL, &pi;<sub>RL</sub> and Flow-GRPO, while ablations show that each exploration component contributes to performance. A single adapter trained on all 24 RoboCasa tasks raises mean success from 66.3% to 75.5% for Cosmos Policy and from 66.1% to 78.6% for &pi;<sub>0.5</sub>; on the real robot, Cosmos Policy improves from 26.7% to 60.0%. Code and models will be released.</p>
+        </div>
+    </div>
+</section>
+
+<section id="video" class="tint">
+    <div class="wrap">
+        <h2>Video</h2>
+
+        <div class="card">
+            <!-- the supplementary video, 1080p H.264 (29 MB) -->
+            <video class="vid" src="resources/videos/PACE-GRPO.mp4" poster="resources/videos/PACE-GRPO_poster.jpg"
+                   controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="card" id="rollouts">
+            <div class="step-tag">Before and after RL</div>
+            <h3>Same scene, same start: the base policy fails, after RL it succeeds</h3>
+            <div class="seg rv-bench" role="tablist" aria-label="Benchmark"></div>
+            <div class="rv-tasks" role="tablist" aria-label="Task"></div>
+            <div class="rv-picker" aria-label="Objects"></div>
+            <div class="rv-stage"></div>
+            <div class="rv-bar">
+                <button type="button" class="rv-play" aria-label="Pause">
+                    <svg class="i-pause" viewBox="0 0 14 14"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg>
+                    <svg class="i-play" viewBox="0 0 14 14"><path d="M3 1.2v11.6c0 .5.6.8 1 .5l8.6-5.8c.4-.3.4-.8 0-1.1L4 .7c-.4-.3-1 0-1 .5z"/></svg>
+                </button>
+                <span class="rv-time">0:00 / 0:00</span>
+                <div class="rv-tl">
+                    <div class="rv-track"></div>
+                    <input class="rv-scrub" type="range" min="0" max="1" step="0.05" value="0" aria-label="Time">
+                </div>
+                <div class="rv-tools">
+                    <div class="seg small rv-cams" aria-label="Camera">
+                        <button type="button" data-cam="all" aria-pressed="true">All cameras</button>
+                        <button type="button" data-cam="left" aria-pressed="false">Left</button>
+                        <button type="button" data-cam="right" aria-pressed="false">Right</button>
+                        <button type="button" data-cam="wrist" aria-pressed="false">Wrist</button>
+                    </div>
+                    <div class="seg small rv-speed" aria-label="Speed (relative to real time)" title="Playback speed, relative to real time">
+                        <button type="button" data-speed="2" aria-pressed="true">2&times;</button>
+                        <button type="button" data-speed="4" aria-pressed="false">4&times;</button>
+                    </div>
+                </div>
+            </div>
+            <p class="tcap rv-note"></p>
+        </div>
+    </div>
+</section>
+
+<section id="method">
+    <div class="wrap">
+        <h2>How It Works</h2>
+
+        <div class="card">
+            <div class="step-tag">PACE-GRPO</div>
+            <h3>Three components structure exploration</h3>
+            <img class="fig" src="resources/figs/method.png" alt="(a) share of a perturbation that reaches the action for each injection site; (b) hand paths under white noise, a resampled offset and a persistent offset; (c) a short window with mirrored branches">
+            <div class="steps">
+                <div>
+                    <div class="n">a</div>
+                    <h4>Placement: output-space perturbation</h4>
+                    <p>The offset is added to the final action and denoising stays deterministic. Median share of an injected perturbation that arrives at the executed action in its own direction, on Cosmos Policy: 0.04% from the initial noise, 0.1&ndash;0.8% from inside the denoising chain, 100% on the output.</p>
+                </div>
+                <div>
+                    <div class="n">b</div>
+                    <h4>Structure: temporally coherent perturbation</h4>
+                    <p>One offset is held over the chunk and over consecutive decisions, so the hand moves in one direction, and further than with white noise or with an offset redrawn at every decision.</p>
+                </div>
+                <div>
+                    <div class="n">c</div>
+                    <h4>Timing: windowed exploration</h4>
+                    <p>The offset acts only inside a short window; the rollouts of a group branch from the same point in mirrored pairs (+&epsilon;, &minus;&epsilon;) around an unperturbed anchor. Each RL update uses 32 new scenes and 544 rollouts, with task success as the only reward.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="results" class="tint">
+    <div class="wrap">
+        <h2>Results</h2>
+
+        <div class="card">
+            <div class="step-tag">Three simulation benchmarks and the real world</div>
+            <h3>Multi-task RL with one LoRA adapter per benchmark improves a world action model and a VLA everywhere</h3>
+            <p>For each base policy, Cosmos Policy (a world action model) and &pi;<sub>0.5</sub> (a vision-language-action model), PACE-GRPO trains a single LoRA adapter jointly on all tasks of a benchmark: 24 RoboCasa tasks, 40 LIBERO-Plus tasks, 9 DexSuite tasks and 3 real-robot tasks.</p>
+            <div class="side">
+                <img class="fig" src="resources/figs/bars_panels.png" alt="Mean success of the base policy and of PACE-GRPO for pi0.5 and Cosmos Policy on RoboCasa, LIBERO-Plus and DexSuite">
+                <div class="table-wrap">
+                    <table class="res-table compact">
+                        <thead>
+                            <tr><th rowspan="2">Benchmark</th><th colspan="3" class="grp">Cosmos Policy</th><th colspan="3" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                            <tr><th>Base</th><th>Ours</th><th>&Delta;</th><th class="sep">Base</th><th>Ours</th><th>&Delta;</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>RoboCasa<br><span class="sub">24 tasks</span></td><td>66.3</td><td>75.5</td><td class="gain">+9.2</td><td class="sep">66.1</td><td>78.6</td><td class="gain">+12.5</td></tr>
+                            <tr><td>LIBERO-Plus<br><span class="sub">40 tasks</span></td><td>81.4</td><td>89.1</td><td class="gain">+7.7</td><td class="sep">85.2</td><td>88.6</td><td class="gain">+3.4</td></tr>
+                            <tr><td>DexSuite<br><span class="sub">9 Allegro tasks</span></td><td>66.5</td><td>82.9</td><td class="gain">+16.4</td><td class="sep">58.2</td><td>71.6</td><td class="gain">+13.4</td></tr>
+                            <tr class="group"><td>Real UR5<br><span class="sub">3 tasks</span></td><td>26.7</td><td>60.0</td><td class="gain">+33.3</td><td class="sep">16.7</td><td>36.7</td><td class="gain">+20.0</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="tcap">Mean success rate (%); &Delta; in percentage points. RoboCasa and DexSuite: 50 scenes &times; 3 evaluation seeds per task (150 episodes); LIBERO-Plus: all 10,030 benchmark episodes; real UR5: 10 trials per task and policy.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">RoboCasa &middot; state of the art</div>
+            <h3>Comparison with RGB-based state-of-the-art policies on RoboCasa</h3>
+            <p>One adapter is trained jointly on all 24 tasks. Starting from &pi;<sub>0.5</sub>, PACE-GRPO raises mean success from 66.1% to 78.6%, the highest in the table; starting from Cosmos Policy, from 66.3% to 75.5%.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead><tr><th>Method</th><th>Mean success (%)</th></tr></thead>
+                    <tbody>
+                        <tr><td>UWM</td><td>60.8</td></tr>
+                        <tr><td>&pi;<sub>0</sub></td><td>62.5</td></tr>
+                        <tr><td>GR00T-N1.5</td><td>64.1</td></tr>
+                        <tr><td>Video Policy</td><td>66.0</td></tr>
+                        <tr><td>FLARE</td><td>66.4</td></tr>
+                        <tr><td>&pi;<sub>0.5</sub></td><td>65.8</td></tr>
+                        <tr><td>Cosmos Policy (reported)</td><td>67.1</td></tr>
+                        <tr class="group"><td>Cosmos Policy (reproduced)</td><td>66.3 <span class="sub">&plusmn; 1.3</span></td></tr>
+                        <tr class="ours"><td>Cosmos Policy + PACE-GRPO</td><td>75.5 <span class="sub">&plusmn; 0.7</span></td></tr>
+                        <tr><td>&pi;<sub>0.5</sub> (reproduced)</td><td>66.1 <span class="sub">&plusmn; 0.6</span></td></tr>
+                        <tr class="ours"><td>&pi;<sub>0.5</sub> + PACE-GRPO</td><td><b>78.6</b> <span class="sub">&plusmn; 1.2</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Mean success over the 24 tasks. Rows above the line: reported numbers. Reproduced and PACE-GRPO rows: 150 test episodes per task (50 scenes &times; 3 seeds); &plusmn; over the three seeds.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">RL baselines</div>
+            <h3>PACE-GRPO adds 15.0 and 10.1 points, more than DSRL, &pi;<sub>RL</sub> and Flow-GRPO</h3>
+            <p>All methods start from the same base policy, train jointly on the eight hardest RoboCasa tasks and use the same number of RL updates; &pi;<sub>RL</sub> is evaluated on &pi;<sub>0.5</sub>. With Cosmos Policy, neither DSRL nor Flow-GRPO improves over the base policy: both explore through the sampler, whose noise Cosmos Policy strongly attenuates.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Method</th><th rowspan="2">Explores in</th><th colspan="2" class="grp">Cosmos Policy</th><th colspan="2" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Success</th><th>&Delta;</th><th class="sep">Success</th><th>&Delta;</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Base policy</td><td>&ndash;</td><td>39.3</td><td>&ndash;</td><td class="sep">45.8</td><td>&ndash;</td></tr>
+                        <tr><td>+ DSRL</td><td>initial noise</td><td>38.6</td><td class="loss">&minus;0.7</td><td class="sep">47.8</td><td class="gain">+2.0</td></tr>
+                        <tr><td>+ &pi;<sub>RL</sub></td><td>denoising chain</td><td>&ndash;</td><td>&ndash;</td><td class="sep">50.9</td><td class="gain">+5.1</td></tr>
+                        <tr><td>+ Flow-GRPO</td><td>denoising chain</td><td>38.1</td><td class="loss">&minus;1.2</td><td class="sep">48.2</td><td class="gain">+2.4</td></tr>
+                        <tr class="ours"><td>+ PACE-GRPO</td><td>action output</td><td><b>54.3</b></td><td class="gain">+15.0</td><td class="sep"><b>55.9</b></td><td class="gain">+10.1</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Mean success rate (%) on the eight hard RoboCasa tasks; &Delta;: gain over the base policy.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">RoboCasa</div>
+            <h3>One adapter on all 24 RoboCasa tasks: per-task gains for both policies</h3>
+            <img class="fig" src="resources/figs/robocasa24_pertask.png" alt="Per-task success of the base policy and of the 24-task adapter for Cosmos Policy and pi0.5">
+            <p class="tcap">Success (%) of the base policy and of the adapter trained jointly on all 24 tasks, over 150 test episodes per task (50 scenes &times; 3 evaluation seeds). Numbers above the bars give the change in percentage points; brackets group the tasks by family.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">RoboCasa &middot; task coverage</div>
+            <h3>Training on the eight hard tasks keeps the other 16; one adapter per task goes furthest</h3>
+            <p>Cosmos Policy. Each row trains one adapter jointly on the indicated tasks, except the last, which trains 24 separate adapters, one per task, at about six times the training compute of the shared 24-task adapter.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead><tr><th>Method</th><th>RL tasks</th><th>Hard 8</th><th>Other 16</th><th>All 24</th></tr></thead>
+                    <tbody>
+                        <tr><td>Base policy</td><td>&ndash;</td><td>39.3</td><td>79.9</td><td>66.3</td></tr>
+                        <tr class="ours"><td>+ PACE-GRPO</td><td>8</td><td><b>54.3</b></td><td>80.9</td><td>72.0</td></tr>
+                        <tr class="ours"><td>+ PACE-GRPO</td><td>24</td><td>51.9</td><td><b>87.3</b></td><td><b>75.5</b></td></tr>
+                        <tr class="group"><td>+ PACE-GRPO</td><td>24 &times; 1</td><td>60.4</td><td>92.1</td><td>81.5</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Average success rate (%) on the eight hard tasks, the remaining 16 tasks and all 24 RoboCasa tasks. The remaining 16 tasks are excluded from RL in the eight-task setting and included in the 24-task setting. Bold: best result with a single shared adapter.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">Ablations</div>
+            <h3>Removing any one component costs success, on both policies</h3>
+            <p>Each row changes one component of PACE-GRPO and keeps the rest of the recipe.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Variant</th><th colspan="2" class="grp">Cosmos Policy</th><th colspan="2" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Success</th><th>&Delta;</th><th class="sep">Success</th><th>&Delta;</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="ours"><td>PACE-GRPO</td><td><b>54.3</b></td><td>&ndash;</td><td class="sep"><b>55.9</b></td><td>&ndash;</td></tr>
+                        <tr class="group"><td>Output-space &rarr; in-chain perturbation</td><td>20.1</td><td class="loss">&minus;34.2</td><td class="sep">47.1</td><td class="loss">&minus;8.8</td></tr>
+                        <tr><td>Persistent offset &rarr; white noise</td><td>43.7</td><td class="loss">&minus;10.6</td><td class="sep">49.4</td><td class="loss">&minus;6.5</td></tr>
+                        <tr><td>Persistent offset &rarr; offset per chunk</td><td>48.8</td><td class="loss">&minus;5.5</td><td class="sep">51.3</td><td class="loss">&minus;4.6</td></tr>
+                        <tr><td>Window &rarr; first 20 / 32 decisions<sup>&dagger;</sup></td><td>50.4</td><td class="loss">&minus;3.9</td><td class="sep">52.0</td><td class="loss">&minus;3.9</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Mean success rate (%) on the eight hard RoboCasa tasks; &Delta;: difference from PACE-GRPO. <sup>&dagger;</sup>First 20 decisions for Cosmos Policy, first 32 for &pi;<sub>0.5</sub>.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">LIBERO-Plus</div>
+            <h3>Under every perturbation both policies improve, most under robot-start and camera changes</h3>
+            <p>One adapter per policy is trained jointly on all 40 LIBERO-Plus tasks, on scenes generated online with perturbation parameters, assets and instruction paraphrases disjoint from those of the benchmark.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Perturbation</th><th colspan="3" class="grp">Cosmos Policy</th><th colspan="3" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Base</th><th>+ PACE-GRPO</th><th>&Delta;</th><th class="sep">Base</th><th>+ PACE-GRPO</th><th>&Delta;</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Camera</td><td>73.3</td><td>86.6</td><td class="gain">+13.3</td><td class="sep">73.2</td><td>80.9</td><td class="gain">+7.7</td></tr>
+                        <tr><td>Robot</td><td>55.4</td><td>75.0</td><td class="gain">+19.6</td><td class="sep">76.6</td><td>82.0</td><td class="gain">+5.4</td></tr>
+                        <tr><td>Language</td><td>89.5</td><td>92.3</td><td class="gain">+2.8</td><td class="sep">87.1</td><td>89.1</td><td class="gain">+2.0</td></tr>
+                        <tr><td>Light</td><td>98.4</td><td>99.8</td><td class="gain">+1.4</td><td class="sep">97.2</td><td>97.3</td><td class="gain">+0.1</td></tr>
+                        <tr><td>Background</td><td>86.8</td><td>92.4</td><td class="gain">+5.6</td><td class="sep">96.1</td><td>97.9</td><td class="gain">+1.8</td></tr>
+                        <tr><td>Noise</td><td>87.6</td><td>94.4</td><td class="gain">+6.8</td><td class="sep">86.7</td><td>90.9</td><td class="gain">+4.2</td></tr>
+                        <tr><td>Layout</td><td>85.0</td><td>86.9</td><td class="gain">+1.9</td><td class="sep">86.5</td><td>87.6</td><td class="gain">+1.1</td></tr>
+                        <tr class="ours"><td><b>All</b></td><td>81.4</td><td><b>89.1</b></td><td class="gain">+7.7</td><td class="sep">85.2</td><td><b>88.6</b></td><td class="gain">+3.4</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Success rates (%) before (Base) and after RL with PACE-GRPO. Each row reports success on the episodes with the indicated perturbation; &ldquo;All&rdquo; pools all 10,030 evaluation episodes. &Delta;: change with respect to Base.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">DexSuite</div>
+            <h3>With an Allegro hand, &pi;<sub>0.5</sub> improves on all nine tasks and Cosmos Policy on eight</h3>
+            <p>One adapter per policy is trained jointly on the nine Allegro-hand tasks; exploration perturbs both the arm and the hand action dimensions.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Task</th><th colspan="3" class="grp">Cosmos Policy</th><th colspan="3" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Base</th><th>+ PACE-GRPO</th><th>&Delta;</th><th class="sep">Base</th><th>+ PACE-GRPO</th><th>&Delta;</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Reach</td><td>94.0</td><td>98.0</td><td class="gain">+4.0</td><td class="sep">81.3</td><td>95.3</td><td class="gain">+14.0</td></tr>
+                        <tr><td>Pick and place</td><td>79.3</td><td>97.3</td><td class="gain">+18.0</td><td class="sep">67.3</td><td>85.3</td><td class="gain">+18.0</td></tr>
+                        <tr><td>Mug</td><td>81.3</td><td>94.7</td><td class="gain">+13.3</td><td class="sep">76.0</td><td>86.7</td><td class="gain">+10.7</td></tr>
+                        <tr><td>Fruit</td><td>82.0</td><td>94.7</td><td class="gain">+12.7</td><td class="sep">63.3</td><td>65.3</td><td class="gain">+2.0</td></tr>
+                        <tr><td>Pan</td><td>83.3</td><td>94.7</td><td class="gain">+11.3</td><td class="sep">76.0</td><td>100.0</td><td class="gain">+24.0</td></tr>
+                        <tr><td>Push</td><td>42.0</td><td>92.7</td><td class="gain">+50.7</td><td class="sep">63.3</td><td>72.0</td><td class="gain">+8.7</td></tr>
+                        <tr><td>Lift</td><td>73.3</td><td>92.0</td><td class="gain">+18.7</td><td class="sep">72.0</td><td>76.7</td><td class="gain">+4.7</td></tr>
+                        <tr><td>Stack</td><td>24.0</td><td>44.7</td><td class="gain">+20.7</td><td class="sep">2.0</td><td>2.7</td><td class="gain">+0.7</td></tr>
+                        <tr><td>Drill</td><td>39.3</td><td>37.3</td><td class="loss">&minus;2.0</td><td class="sep">22.7</td><td>60.7</td><td class="gain">+38.0</td></tr>
+                        <tr class="ours"><td><b>Mean</b></td><td>66.5</td><td><b>82.9</b></td><td class="gain">+16.4</td><td class="sep">58.2</td><td><b>71.6</b></td><td class="gain">+13.4</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Success rates (%) on the nine Allegro tasks before (Base) and after RL with PACE-GRPO. Each entry uses 150 evaluation episodes (50 scenes &times; 3 evaluation seeds); &Delta;: change in percentage points, computed before rounding. The last row reports average success across the nine tasks.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">Real robot</div>
+            <h3>Trained only in a digital twin, both policies improve on the real UR5</h3>
+            <div class="pair">
+                <figure><img src="resources/figs/ur5_setup.jpg" alt="The UR5 setup"><figcaption>The UR5 setup</figcaption></figure>
+                <figure><img src="resources/figs/real_to_sim.jpg" alt="Matched initial observations in the real world (top) and in the simulation twin (bottom)"><figcaption>Real scene (top) and its simulation twin (bottom): banana placement, cube stacking, fruit arrangement. RL runs in the twin.</figcaption></figure>
+            </div>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Task</th><th colspan="2" class="grp">Cosmos Policy</th><th colspan="2" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Imitation</th><th>+ PACE-GRPO</th><th class="sep">Imitation</th><th>+ PACE-GRPO</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Banana in box</td><td>50.0 <span class="sub">(55.0)</span></td><td>90.0 <span class="sub">(95.0)</span></td><td class="sep">40.0 <span class="sub">(50.0)</span></td><td>80.0 <span class="sub">(85.0)</span></td></tr>
+                        <tr><td>Stack three cubes</td><td>10.0 <span class="sub">(40.0)</span></td><td>30.0 <span class="sub">(72.5)</span></td><td class="sep">10.0 <span class="sub">(17.5)</span></td><td>10.0 <span class="sub">(40.0)</span></td></tr>
+                        <tr><td>Fruits on plates</td><td>20.0 <span class="sub">(43.3)</span></td><td>60.0 <span class="sub">(73.3)</span></td><td class="sep">0.0 <span class="sub">(15.0)</span></td><td>20.0 <span class="sub">(27.5)</span></td></tr>
+                        <tr class="ours"><td>Mean</td><td>26.7 <span class="sub">(46.1)</span></td><td><b>60.0</b> <span class="sub">(80.3)</span></td><td class="sep">16.7 <span class="sub">(27.5)</span></td><td><b>36.7</b> <span class="sub">(50.8)</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Full-task success (%), task-completion score in parentheses (partial credit for grasps and placements); 10 real trials per task and policy with varied object poses and distractors; RL is performed entirely in simulation. Cosmos Policy: update 24, selected by mean task-completion score on held-out simulation scenes; &pi;<sub>0.5</sub>: the final update, 40.</p>
+        </div>
+    </div>
+</section>
+
+<section id="bib">
+    <div class="wrap narrow">
+        <h2>BibTeX</h2>
+        <!-- TODO: put the arXiv number in the journal field once it exists -->
+        <pre class="bib"><button class="copy" type="button" onclick="copyBib(this)">Copy</button><code id="bibtex">@article{khan2026pacegrpo,
+  title   = {Rethinking Exploration in Online RL with Diffusion-Based Robot Policies},
+  author  = {Khan, Zeeshan and Lopetegui Gonzalez, Javier Alejandro and Pacaud, Paul and Chen, Shizhe and Schmid, Cordelia},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+    </div>
+</section>
+
+<section id="ack" class="tint">
+    <div class="wrap narrow">
+        <div class="fine">
+            <h4>Acknowledgements</h4>
+            <p>
+                This work was granted access to the HPC resources of IDRIS under the allocations AD011014688R2, AD010618141 and A0211018312 made by GENCI. It was funded in part by the French government under management of Agence Nationale de la Recherche as part of the &ldquo;France 2030&rdquo; program, reference ANR-23-IACL-0008 (PR[AI]RIE-PSAI project), and Paris &Icirc;le-de-France R&eacute;gion in the frame of the DIM AI4IDF. We acknowledge the EuroHPC Joint Undertaking for awarding this project access to the EuroHPC supercomputer LUMI, hosted by CSC (Finland) and the LUMI consortium through a EuroHPC Benchmark Access call. Cordelia Schmid would like to acknowledge the support by the K&ouml;rber European Science Prize.
+            </p>
+            <h4>Copyright</h4>
+            <p>
+                The documents contained in these directories are included by the contributing authors as a means to ensure timely dissemination of scholarly and technical work on a non-commercial basis. Copyright and all rights therein are maintained by the authors or by other copyright holders, notwithstanding that they have offered their works here electronically. It is understood that all persons copying this information will adhere to the terms and constraints invoked by each author's copyright.
+            </p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="wrap">
+        <div class="logos">
+            <img src="resources/inria_logo.png" width="150" alt="Inria">
+            <img src="resources/ens_logo.png" width="150" alt="École normale supérieure">
+        </div>
+    </div>
+</footer>
+
+<script src="resources/rollouts.js"></script>
+<script>
+    function copyBib(btn) {
+        var text = document.getElementById('bibtex').innerText;
+        try {
+            navigator.clipboard.writeText(text).then(function () {
+                btn.textContent = 'Copied';
+                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+            });
+        } catch (e) {}
+    }
+    // click a figure to open it full size
+    document.querySelectorAll('.fcard img, .card .fig, .pair img').forEach(function (img) {
+        img.addEventListener('click', function () { window.open(img.src, '_blank'); });
+    });
+</script>
+</body>
+</html>
