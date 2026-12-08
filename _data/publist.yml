@@ -1,3 +1,17 @@
+- title: 'PACE-GRPO: Rethinking Exploration in Online RL with Diffusion-Based Robot Policies'
+  image: pacegrpo.jpg
+  description: PACE-GRPO is a critic-free online RL framework that post-trains diffusion- and flow-based robot policies from task success alone, exploring with one persistent offset on the action output in a short window of the episode. It improves Cosmos Policy and π<sub>0.5</sub> on RoboCasa, LIBERO-Plus and DexSuite, and the gains carry over to a real UR5.
+  authors: <b>Zeeshan Khan</b>*, <a href="https://jlopetegui98.github.io/index.html">Javier Alejandro Lopetegui Gonzalez</a>*, <a href="https://paulpacaud.com">Paul Pacaud</a>, <a href="https://cshizhe.github.io">Shizhe Chen</a>, <a href="https://cordeliaschmid.github.io">Cordelia Schmid</a> (*equal contribution)
+  venue: <i>Preprint, 2026</i>
+  number_link: 2
+  link1:
+    url: https://zeeshank95.github.io/pacegrpo/
+    display: Project Page
+  link2:
+    url: https://github.com/zeeshank95/PACE-GRPO
+    display: Code (Github)
+
+
 - title: 'DeFlowCritic: Dense Latent Reward Alignment for Text-to-Image Flow Matching Models'
   image: deflowcritic.png
   description: DeFlowCritic is a latent critic that scores noisy intermediate latents using the diffusion model's own features, giving dense rewards across the denoising trajectory for online RL. It matches Flow-GRPO on composition with higher image quality at a tenth of the training time, enables inference-time scaling, and generalizes across SD3.5-Medium, SD3.5-Large and FLUX.1-dev.
