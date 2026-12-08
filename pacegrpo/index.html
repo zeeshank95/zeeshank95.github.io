@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js): the same tag as on the ComposeAnything and DeFlowCritic pages; delete this block to drop analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-W1LDHVTXGV"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-W1LDHVTXGV');
+    </script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.ico" type="image/x-icon"/>
+    <meta name="description" content="PACE-GRPO: Rethinking Exploration in Online RL with Diffusion-Based Robot Policies">
+    <meta name="author" content="WILLOW team">
+    <meta property="og:title" content="Rethinking Exploration in Online RL with Diffusion-Based Robot Policies">
+    <meta property="og:description" content="PACE-GRPO perturbs the executed action, holds the offset over consecutive decisions and confines it to a short window. It improves a world action model and a vision-language-action model on RoboCasa, LIBERO-Plus, DexSuite and a real UR5.">
+    <meta property="og:image" content="https://zeeshank95.github.io/pacegrpo/resources/figs/teaser.png">
+    <meta property="og:url" content="https://zeeshank95.github.io/pacegrpo/">
+    <title>PACE-GRPO: Rethinking Exploration in Online RL with Diffusion-Based Robot Policies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1d2433;
+            --ink-2: #4a5263;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --soft: #f5f8f6;
+            --accent: #2b7a51;      /* the green of the paper's figures */
+            --accent-2: #58ac7f;
+            --tag: #e4f2ea;
+            --ours: #eef6f1;
+            --base: #f4cc8c;        /* base policy, as in the figures */
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: #ffffff;
+            color: var(--ink);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        img, video { max-width: 100%; }
+
+        .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+        .narrow { max-width: 820px; margin-left: auto; margin-right: auto; }
+
+        /* ---------- hero ---------- */
+        .hero {
+            text-align: center;
+            padding: 56px 0 30px;
+            background: linear-gradient(180deg, #f1f8f4 0%, #ffffff 100%);
+            border-bottom: 1px solid var(--line);
+        }
+        .venue-badge {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            border: 1px solid rgba(43, 122, 81, 0.35);
+            border-radius: 999px;
+            padding: 4px 14px;
+            margin-bottom: 18px;
+            background: #fff;
+        }
+        .wordmark {
+            font-size: 56px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            margin: 0;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .title {
+            font-size: 28px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin: 10px auto 0;
+            max-width: 820px;
+            color: var(--ink);
+        }
+        .authors {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 34px;
+            font-size: 18px;
+            font-weight: 500;
+            margin-top: 26px;
+        }
+        .authors a { color: #1a56a8; }
+        .authors .grp { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px 34px; }
+        .authors sup { font-size: 12px; margin-left: 1px; }
+        .affiliation {
+            color: var(--ink-2);
+            font-size: 15px;
+            margin-top: 6px;
+        }
+        .equal { color: var(--muted); font-size: 13px; margin-top: 2px; }
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 22px;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 20px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .pill:hover { background: #000; text-decoration: none; }
+        .pill svg { width: 16px; height: 16px; fill: currentColor; }
+        .pill.soon {
+            background: #e9ebef;
+            color: var(--muted);
+            pointer-events: none;
+        }
+        .pill .tag {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.8;
+        }
+
+        /* ---------- highlights: where / how / when ---------- */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 30px;
+        }
+        .stat {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px 20px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .stat .axis {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .stat .head {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+            min-height: 2.5em;
+            margin-top: 2px;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .stat .txt {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--ink-2);
+            margin-top: 6px;
+            line-height: 1.45;
+        }
+
+        /* ---------- sections ---------- */
+        section { padding: 48px 0; }
+        section + section { border-top: 1px solid var(--line); }
+        section.tint { background: var(--soft); }
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            text-align: center;
+            margin: 0 0 22px;
+        }
+        h2::after {
+            content: "";
+            display: block;
+            width: 44px;
+            height: 3px;
+            margin: 10px auto 0;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+        p { margin: 0 0 14px; }
+        sub, sup { line-height: 0; }
+
+        /* ---------- figure cards ---------- */
+        .fcard {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px 22px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        }
+        .fcard img { display: block; width: 100%; height: auto; }
+        .fcap { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); text-align: left; }
+        .fcap b { color: var(--ink); }
+
+        /* ---------- method / result cards ---------- */
+        .step-tag {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: var(--tag);
+            border-radius: 6px;
+            padding: 2px 8px;
+            margin: 0 0 6px;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        }
+        .card + .card { margin-top: 22px; }
+        .card h3 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+        .card .fig { display: block; width: 100%; height: auto; margin: 16px 0 18px; }
+        .card .vid { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
+        .card .fig.mid { max-width: 560px; margin-left: auto; margin-right: auto; }
+        .card .fig.wide-pad { margin-top: 10px; }
+        .card p { color: var(--ink-2); }
+        .card p:last-child { margin-bottom: 0; }
+        .card .table-wrap { margin-top: 4px; }
+        .card .tcap { margin-top: 10px; }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        .steps .n {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .steps h4 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--ink); }
+        .steps p { font-size: 15px; margin: 0; }
+        .pair { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; align-items: end; margin: 16px 0 6px; }
+        .pair figure { margin: 0; }
+        .pair img { display: block; width: 100%; height: auto; border-radius: 8px; }
+        .pair figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 6px; }
+        .side { display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 22px; align-items: center; }
+        .res-table.compact th, .res-table.compact td { padding: 6px 9px; }
+        .res-table.compact td.sep, .res-table.compact th.sep { padding-left: 18px; }
+        .side .fig { margin: 0; }
+        @media (max-width: 860px) {
+            .steps, .pair, .side { grid-template-columns: 1fr; }
+        }
+
+        /* ---------- vector animations of the method section (resources/anims.js) ---------- */
+        .comp + .comp { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+        .card h3 + .comp { margin-top: 18px; }
+        .comp-head { display: flex; align-items: center; gap: 10px; }
+        .comp-head .n {
+            display: inline-flex; align-items: center; justify-content: center; flex: none;
+            width: 28px; height: 28px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff; font-weight: 700; font-size: 14px;
+        }
+        .comp-head h4 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
+        .comp p { font-size: 15px; margin: 0; }
+        .anim { margin: 14px 0 12px; }
+        .anim-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .vanim { display: block; width: 100%; min-width: 600px; height: auto; overflow: visible; }
+        .anim[data-anim="how"] .vanim { max-width: 860px; margin: 0 auto; }
+        .anim-toggle {
+            align-items: center; gap: 6px;
+            margin: 0 0 0 auto; padding: 4px 10px; flex: none; white-space: nowrap;
+            font-family: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.4; color: var(--muted);
+            background: #fff; border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+            transition: color .15s, border-color .15s, opacity .2s;
+        }
+        .anim-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .anim-hint { display: none; font-size: 12.5px; color: var(--muted); }
+        @media (max-width: 700px) { .anim-hint { display: inline; } }
+        .anim-toggle:hover, .anim-toggle:focus-visible { color: var(--accent); border-color: var(--accent-2); }
+        .anim-toggle { display: none; }
+        .has-anims .anim-toggle { display: inline-flex; }
+
+        /* ---------- tables ---------- */
+        .tcap {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13.5px;
+            margin: 10px auto 0;
+            max-width: 820px;
+        }
+        .table-wrap { overflow-x: auto; margin-top: 14px; }
+        .res-table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-size: 14.5px;
+            white-space: nowrap;
+            background: #fff;
+        }
+        .res-table td:not(:first-child) { font-variant-numeric: tabular-nums; }
+        .res-table th, .res-table td { padding: 6px 14px; text-align: center; }
+        .res-table th { font-weight: 600; }
+        .res-table th:first-child, .res-table td:first-child { text-align: left; }
+        .res-table thead { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+        .res-table tbody { border-bottom: 2px solid var(--ink); }
+        .res-table tr.group td { border-top: 1px solid #c9ccd3; }
+        .res-table tr.ours td { background: var(--ours); }
+        .res-table th.grp { border-bottom: 1px solid #c9ccd3; }
+        .res-table td.gain { color: var(--accent); font-weight: 600; }
+        .res-table td.loss { color: var(--muted); }
+        .res-table .sub { color: var(--muted); font-size: 12.5px; }
+        .res-table td.sep, .res-table th.sep { padding-left: 26px; }
+
+        /* ---------- not filled in yet: remove before going live ---------- */
+        .todo {
+            display: inline-block;
+            background: #fff4d6;
+            color: #8a5a00;
+            border: 1px dashed #e0b84d;
+            border-radius: 6px;
+            padding: 1px 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .todo-box {
+            border: 2px dashed #e0b84d;
+            background: #fffaf0;
+            color: #8a5a00;
+            border-radius: 12px;
+            padding: 34px 20px;
+            text-align: center;
+            font-size: 14.5px;
+            margin-top: 14px;
+        }
+
+        /* ---------- bibtex ---------- */
+        .bib {
+            position: relative;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            margin: 0;
+        }
+        .copy {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font: 600 12px "Inter", sans-serif;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .copy:hover { background: rgba(255, 255, 255, 0.2); }
+
+        /* ---------- footer ---------- */
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 30px 0 36px;
+            background: #fff;
+        }
+        .logos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px 60px;
+        }
+        .fine h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+        .fine p {
+            font-size: 14px;
+            color: var(--ink-2);
+            text-align: justify;
+            hyphens: auto;
+            margin-bottom: 22px;
+        }
+        .fine p:last-child { margin-bottom: 0; }
+
+        @media (max-width: 760px) {
+            .wordmark { font-size: 40px; }
+            .title { font-size: 21px; }
+            .authors { font-size: 16px; gap: 4px 20px; }
+            .authors .grp { gap: 4px 20px; }
+            .stats { grid-template-columns: 1fr; }
+            .stat .head { min-height: 0; }
+            section { padding: 36px 0; }
+            .fcard { padding: 12px; border-radius: 12px; }
+            .card { padding: 16px; }
+            .res-table { font-size: 12px; }
+            .res-table th, .res-table td { padding: 4px 7px; }
+            .res-table td.sep, .res-table th.sep { padding-left: 12px; }
+            .bib { padding-top: 46px; }
+        }
+        .fcard img, .card .fig, .pair img { cursor: zoom-in; }
+
+        /* ---------- before / after RL viewer (resources/rollouts.js) ---------- */
+        #rollouts { --lane-x: 66px; }
+        .seg { display: inline-flex; background: #eef0f3; border-radius: 999px; padding: 3px; gap: 2px; }
+        .seg button {
+            font: 600 13px "Inter", sans-serif; color: var(--ink-2); background: transparent; border: 0;
+            border-radius: 999px; padding: 6px 14px; cursor: pointer; white-space: nowrap;
+        }
+        .seg button:hover { color: var(--ink); }
+        .seg button[aria-selected="true"], .seg button[aria-pressed="true"] {
+            background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12);
+        }
+        .seg.small button { font-size: 12px; padding: 4px 10px; }
+        .rv-bench { margin-top: 14px; }
+        .rv-soon {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+            background: #e6e8ec; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px;
+        }
+        .rv-tasks { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+        .rv-task {
+            font: 600 14px "Inter", sans-serif; color: var(--muted); background: none; border: 0; cursor: pointer;
+            padding: 8px 0 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; white-space: nowrap;
+        }
+        .rv-task:hover { color: var(--ink); }
+        .rv-task[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent-2); }
+        .rv-picker { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 16px; min-height: 104px; }
+        .rv-chip.ph { cursor: default; }
+        .rv-glabel { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+        .rv-chips { display: flex; gap: 8px; }
+        .rv-chip {
+            display: flex; flex-direction: column; align-items: center; gap: 5px; width: 96px; padding: 0; border: 0; text-align: center; line-height: 1.3;
+            background: none; cursor: pointer; font: 500 12px "Inter", sans-serif; color: var(--ink-2);
+        }
+        .rv-chip img, .rv-thumb-ph {
+            display: block; width: 78px; height: 78px; object-fit: cover; border-radius: 10px;
+            outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .15s, opacity .15s; opacity: 0.72;
+        }
+        .rv-thumb-ph { background: repeating-linear-gradient(135deg, #eef0f3 0 8px, #f6f7f9 8px 16px); }
+        .rv-chip:hover img, .rv-chip:hover .rv-thumb-ph { opacity: 1; }
+        .rv-chip[aria-selected="true"] { color: var(--ink); font-weight: 700; }
+        .rv-chip[aria-selected="true"] img, .rv-chip[aria-selected="true"] .rv-thumb-ph { opacity: 1; outline-color: var(--accent-2); }
+        .rv-chip:focus-visible { outline: none; }
+        .rv-chip:focus-visible img, .rv-chip:focus-visible .rv-thumb-ph { outline-color: var(--ink); }
+        .rv-view video { cursor: pointer; }
+        .rv-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .rv-pane { margin: 0; min-width: 0; }
+        .rv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; min-height: 26px; }
+        .rv-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+        .rv-pane.rl .rv-name { color: var(--accent); }
+        .rv-outcome { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+        .rv-outcome.ok { color: #fff; background: var(--accent); }
+        .rv-outcome.fail { color: #a12a2a; background: #fbe9e9; }
+        .rv-views { display: grid; grid-template-columns: 1fr; gap: 6px; }
+        .rv-views.three { grid-template-columns: repeat(3, 1fr); }
+        .rv-view { position: relative; aspect-ratio: var(--rv-aspect, 1 / 1); border-radius: 12px; overflow: hidden; background: #e9ecef; }
+        .rv-views.three .rv-view { border-radius: 8px; }
+        .rv-view video { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .rv-pane.rl .rv-view { box-shadow: inset 0 0 0 0 var(--accent-2); }
+        .rv-pane.rl .rv-view.done { box-shadow: 0 0 0 3px var(--accent-2); }
+        .rv-cam, .rv-end {
+            position: absolute; font: 600 11.5px "Inter", sans-serif; border-radius: 6px; padding: 2px 7px;
+            pointer-events: none; letter-spacing: 0.02em;
+        }
+        .rv-cam { left: 8px; bottom: 8px; color: #fff; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
+        .rv-end { right: 8px; top: 8px; color: #fff; }
+        .rv-speedtag {
+            position: absolute; right: 8px; bottom: 8px; font: 700 12px "Inter", sans-serif; color: #fff;
+            background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); border-radius: 999px; padding: 2px 8px; pointer-events: none;
+        }
+        .rv-pane.rl .rv-end { background: var(--accent); }
+        .rv-pane.base .rv-end { background: #b42323; }
+        .rv-views.three .rv-end { font-size: 10.5px; }
+        .rv-ph {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            border: 2px dashed #cfd4dc; border-radius: inherit;
+            background: repeating-linear-gradient(135deg, #f3f4f6 0 12px, #f8f9fa 12px 24px);
+            color: var(--muted); font-size: 14px; font-weight: 600;
+        }
+        .rv-bar { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+        .rv-play {
+            flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+            background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .rv-play:disabled { background: #c9ced6; cursor: default; }
+        .rv-play svg { width: 14px; height: 14px; fill: currentColor; }
+        .rv-play .i-play { display: none; }
+        .rv-play.paused .i-play { display: block; }
+        .rv-play.paused .i-pause { display: none; }
+        .rv-time { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-2); min-width: 84px; }
+        .rv-tl { position: relative; flex: 1 1 260px; min-width: 200px; }
+        .rv-track { position: relative; display: grid; gap: 6px; }
+        .rv-lane { position: relative; height: 14px; padding-left: var(--lane-x); }
+        .rv-lname { position: absolute; left: 0; top: -2px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+        .rv-lane::before { content: ""; position: absolute; left: var(--lane-x); right: 0; top: 5px; height: 4px; border-radius: 2px; background: #eef0f3; }
+        .rv-fill { position: absolute; left: var(--lane-x); top: 5px; height: 4px; border-radius: 2px; max-width: calc(100% - var(--lane-x)); }
+        .rv-lane.base .rv-fill { background: #b9bfca; }
+        .rv-lane.rl .rv-fill { background: var(--accent-2); }
+        .rv-mark {
+            position: absolute; top: -3px; transform: translateX(-50%);
+            width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; color: #fff;
+        }
+        .rv-mark.ok { background: var(--accent); }
+        .rv-mark.fail { background: #b42323; }
+        .rv-head-line { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; pointer-events: none; }
+        .rv-scrub { position: absolute; left: var(--lane-x); right: 0; top: -6px; bottom: -6px; width: calc(100% - var(--lane-x)); margin: 0; opacity: 0; cursor: pointer; }
+        .rv-tools { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        #rollouts .tcap { text-align: left; margin: 14px 0 0; max-width: none; }
+        #rollouts.rv-empty .rv-bar { display: none; }
+        #rollouts.one-cam .rv-cams { display: none; }
+        .rv-view.ph { aspect-ratio: 16 / 6; }
+        #rollouts.one-cam[data-bench="libero"] .rv-stage { max-width: 860px; margin-left: auto; margin-right: auto; }
+        @media (max-width: 700px) {
+            #rollouts { --lane-x: 58px; }
+            .rv-stage { gap: 10px; }
+            .rv-picker { flex-wrap: nowrap; overflow-x: auto; gap: 18px; padding: 4px 2px 6px; margin: 14px -16px 12px; padding-left: 16px;
+                         scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+            .rv-picker::-webkit-scrollbar { display: none; }
+            .rv-tasks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 18px; }
+            .rv-tasks::-webkit-scrollbar { display: none; }
+            .rv-bench { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+            .rv-bench::-webkit-scrollbar { display: none; }
+            .rv-chip { scroll-snap-align: start; }
+            .rv-chip, .rv-chip img, .rv-thumb-ph { width: 64px; }
+            .rv-chip img, .rv-thumb-ph { height: 64px; }
+            .rv-cams button[data-cam="all"] { display: none; }
+            .rv-tools { margin-left: 0; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="hero">
+    <div class="wrap">
+        <h1 class="wordmark">PACE-GRPO</h1>
+        <div class="title">Rethinking Exploration in Online RL with Diffusion-Based Robot Policies</div>
+
+        <!-- two groups: one line when it fits, otherwise first three / last two -->
+        <div class="authors">
+            <span class="grp">
+                <span><a href="https://zeeshank95.github.io" target="_blank">Zeeshan Khan</a><sup>*</sup></span>
+                <span><a href="https://jlopetegui98.github.io/index.html" target="_blank">Javier Alejandro Lopetegui Gonzalez</a><sup>*</sup></span>
+                <a href="https://paulpacaud.com" target="_blank">Paul Pacaud</a>
+            </span>
+            <span class="grp">
+                <a href="https://cshizhe.github.io/" target="_blank">Shizhe Chen</a>
+                <a href="https://cordeliaschmid.github.io/" target="_blank">Cordelia Schmid</a>
+            </span>
+        </div>
+        <div class="affiliation">Inria, École normale supérieure, CNRS, PSL Research University</div>
+        <div class="equal"><sup>*</sup>Equal contribution</div>
+
+        <!-- TODO: once the paper is on arXiv, turn the Paper pill into
+             <a class="pill" href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank"> ... Paper </a> -->
+        <div class="links">
+            <span class="pill soon">
+                <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM8 12h8v1.5H8V12zm0 3.5h8V17H8v-1.5z"/></svg>
+                Paper <span class="tag">soon</span>
+            </span>
+            <a class="pill" href="https://github.com/zeeshank95/PACE-GRPO" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M8.7 16.6 4.1 12l4.6-4.6L7.3 6 1.3 12l6 6 1.4-1.4zm6.6 0 4.6-4.6-4.6-4.6L16.7 6l6 6-6 6-1.4-1.4z"/></svg>
+                Code
+            </a>
+            <a class="pill" href="#video">
+                <svg viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v2.5l4-2.5v10l-4-2.5V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+                Video
+            </a>
+            <a class="pill" href="#bib">
+                <svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z"/></svg>
+                BibTeX
+            </a>
+        </div>
+    </div>
+</header>
+
+<section id="teaser">
+    <div class="wrap">
+        <div class="fcard">
+            <img src="resources/figs/teaser.png" alt="(a) the three axes of structured exploration; (b, c) a real UR5 misses the banana before RL and grasps it after; (d) mean success before and after PACE-GRPO for pi0.5 and Cosmos Policy on RoboCasa, LIBERO-Plus and DexSuite">
+            <p class="fcap">
+                <b>PACE-GRPO improves generalist robot policies with sparse rewards.</b>
+                <b>(a)</b> PACE-GRPO explores in a structured way: perturbations are added to the denoised output of the policy (where), kept coherent across consecutive action chunks (how) and confined to a short window of the episode (when).
+                <b>(b, c)</b> On a real UR5 and the same object layout, the imitation policy approaches the banana in a wrong pose and misses the grasp (b); the same policy fine-tuned with PACE-GRPO in a digital twin of the scene corrects the behavior and succeeds (c).
+                <b>(d)</b> Average success rate of Cosmos Policy (right) and &pi;<sub>0.5</sub> (left) before and after PACE-GRPO training, with one multi-task adapter per benchmark: RoboCasa (24 tasks), LIBERO-Plus (40 tasks) and DexSuite (9 Allegro-hand tasks).
+            </p>
+        </div>
+    </div>
+</section>
+
+<section id="video" class="tint">
+    <div class="wrap">
+        <h2>Video</h2>
+
+        <div class="card">
+            <!-- the supplementary video, 1080p H.264 (29 MB) -->
+            <video class="vid" src="resources/videos/PACE-GRPO.mp4" poster="resources/videos/PACE-GRPO_poster.jpg"
+                   controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="card" id="rollouts">
+            <div class="step-tag">Before and after RL</div>
+            <h3>Same scene, same start: the base policy fails, after RL it succeeds</h3>
+            <div class="seg rv-bench" role="tablist" aria-label="Benchmark"></div>
+            <div class="rv-tasks" role="tablist" aria-label="Task"></div>
+            <div class="rv-picker" aria-label="Objects"></div>
+            <div class="rv-stage"></div>
+            <div class="rv-bar">
+                <button type="button" class="rv-play" aria-label="Pause">
+                    <svg class="i-pause" viewBox="0 0 14 14"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg>
+                    <svg class="i-play" viewBox="0 0 14 14"><path d="M3 1.2v11.6c0 .5.6.8 1 .5l8.6-5.8c.4-.3.4-.8 0-1.1L4 .7c-.4-.3-1 0-1 .5z"/></svg>
+                </button>
+                <span class="rv-time">0:00 / 0:00</span>
+                <div class="rv-tl">
+                    <div class="rv-track"></div>
+                    <input class="rv-scrub" type="range" min="0" max="1" step="0.05" value="0" aria-label="Time">
+                </div>
+                <div class="rv-tools">
+                    <div class="seg small rv-cams" aria-label="Camera">
+                        <button type="button" data-cam="all" aria-pressed="true">All cameras</button>
+                        <button type="button" data-cam="left" aria-pressed="false">Left</button>
+                        <button type="button" data-cam="right" aria-pressed="false">Right</button>
+                        <button type="button" data-cam="wrist" aria-pressed="false">Wrist</button>
+                    </div>
+                    <div class="seg small rv-speed" aria-label="Speed (relative to real time)" title="Playback speed, relative to real time">
+                        <button type="button" data-speed="2" aria-pressed="true">2&times;</button>
+                        <button type="button" data-speed="4" aria-pressed="false">4&times;</button>
+                    </div>
+                </div>
+            </div>
+            <p class="tcap rv-note"></p>
+        </div>
+    </div>
+</section>
+
+<section id="method">
+    <div class="wrap">
+        <h2>How It Works</h2>
+
+        <div class="card">
+            <div class="step-tag">PACE-GRPO</div>
+            <h3>Three components structure exploration</h3>
+
+            <div class="comp">
+                <div class="comp-head"><span class="n">a</span><h4>Placement: output-space perturbation</h4></div>
+            <figure class="anim" data-anim="where">
+                <div class="anim-scroll">
+<!-- anim:where -->
+<svg class="vanim" data-anim="where" viewBox="0 0 1040 404" role="img" aria-label="Share of an injected perturbation that arrives at the action. Noise on the initial latent: 0.04 percent. Noise before every denoising step: 0.1 to 0.8 percent. An output-space perturbation: 100 percent." font-family="'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif" xmlns="http://www.w3.org/2000/svg">
+<g>
+<path d="M290 36 L326 36" fill="none" stroke="#434955" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336" y="41" font-size="15" fill="#434955">denoising step, deterministic</text>
+<circle cx="590" cy="36" r="9.5" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2"/>
+<path d="M590 36 L595 29" fill="none" stroke="#6b4fbb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="595" cy="29" r="2.5" fill="#6b4fbb"/>
+<text x="607" y="41" font-size="15" fill="#434955">Gaussian draw</text>
+<text x="1028" y="30" font-size="14.5" fill="#767d8a" text-anchor="end">share of the perturbation</text>
+<text x="1028" y="49" font-size="14.5" fill="#767d8a" text-anchor="end">arriving at the action</text>
+<text x="12" y="112" font-size="19.5" fill="#15171c" font-weight="500">Initial noise perturbation</text>
+<text x="12" y="133" font-size="15" fill="#767d8a">DSRL-style</text>
+<path d="M290 114 L810 114" fill="none" stroke="#c9ced6" stroke-width="1.3" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<circle cx="810" cy="114" r="6.5" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="12" y="220" font-size="19.5" fill="#15171c" font-weight="500">In-chain perturbation</text>
+<text x="12" y="241" font-size="15" fill="#767d8a">Flow-GRPO-style</text>
+<path d="M290 222 L810 222" fill="none" stroke="#c9ced6" stroke-width="1.3" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<circle cx="810" cy="222" r="6.5" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="12" y="328" font-size="19.5" fill="#2b7a51" font-weight="600">Output-space perturbation</text>
+<text x="12" y="349" font-size="15" fill="#2b7a51">ours</text>
+<path d="M290 330 L810 330" fill="none" stroke="#c9ced6" stroke-width="1.3" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="290" y="392" font-size="15" fill="#434955" text-anchor="middle">noise <tspan font-family="'Newsreader','Iowan Old Style','Times New Roman',serif" font-style="italic" font-size="17">z</tspan></text>
+<text x="810" y="392" font-size="15" fill="#434955" text-anchor="middle">action</text>
+</g>
+<g data-ph="1">
+<circle cx="290" cy="114" r="33" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="1 pop 0.3 0.35 290 114"/>
+<path d="M300 82 L810 114" fill="none" stroke="#434955" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="1 draw 0.95 1.6"/>
+<path d="M290 114 L300 82" fill="none" stroke="#6b4fbb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="1 draw 0.6 0.25"/>
+<circle cx="300" cy="82" r="4" fill="#6b4fbb" data-an="1 pop 0.8 0.2 300 82"/>
+<circle cx="394" cy="87.9" r="6" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 1.18 0.2 394 87.9"/>
+<circle cx="498" cy="94.42" r="6" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 1.51 0.2 498 94.42"/>
+<circle cx="602" cy="100.95" r="6" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 1.84 0.2 602 100.95"/>
+<circle cx="706" cy="107.47" r="6" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 2.16 0.2 706 107.47"/>
+<circle cx="810" cy="114" r="10" fill="#15171c" data-an="1 pop 2.49 0.3 810 114"/>
+<text x="1028" y="122" font-size="24" fill="#15171c" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="1 fade 2.75 0.4">0.04%</text>
+</g>
+<g data-ph="2" data-step="1">
+<circle cx="290" cy="222" r="29" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="2 pop 0.2 0.3 290 222"/>
+<circle cx="394" cy="200" r="40" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="2 pop 0.95 0.3 394 200"/>
+<circle cx="498" cy="233" r="24" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="2 pop 1.7 0.3 498 233"/>
+<circle cx="602" cy="216" r="35" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="2 pop 2.45 0.3 602 216"/>
+<circle cx="706" cy="236" r="26" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="2 pop 3.2 0.3 706 236"/>
+<path d="M296 195 L394 200" fill="none" stroke="#434955" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 0.6 0.34"/>
+<path d="M380 238 L498 233" fill="none" stroke="#434955" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 1.35 0.34"/>
+<path d="M509 213 L602 216" fill="none" stroke="#434955" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 2.1 0.34"/>
+<path d="M594 251 L706 236" fill="none" stroke="#434955" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 2.85 0.34"/>
+<path d="M698 211 L810 222" fill="none" stroke="#434955" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 3.6 0.34"/>
+<path d="M290 222 L296 195" fill="none" stroke="#6b4fbb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 0.4 0.2"/>
+<circle cx="296" cy="195" r="4" fill="#6b4fbb" data-an="2 pop 0.54 0.16 296 195"/>
+<path d="M394 200 L380 238" fill="none" stroke="#6b4fbb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 1.15 0.2"/>
+<circle cx="380" cy="238" r="4" fill="#6b4fbb" data-an="2 pop 1.29 0.16 380 238"/>
+<path d="M498 233 L509 213" fill="none" stroke="#6b4fbb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 1.9 0.2"/>
+<circle cx="509" cy="213" r="4" fill="#6b4fbb" data-an="2 pop 2.04 0.16 509 213"/>
+<path d="M602 216 L594 251" fill="none" stroke="#6b4fbb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 2.65 0.2"/>
+<circle cx="594" cy="251" r="4" fill="#6b4fbb" data-an="2 pop 2.79 0.16 594 251"/>
+<path d="M706 236 L698 211" fill="none" stroke="#6b4fbb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 3.4 0.2"/>
+<circle cx="698" cy="211" r="4" fill="#6b4fbb" data-an="2 pop 3.54 0.16 698 211"/>
+<circle cx="394" cy="200" r="6" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="2 pop 0.88 0.2 394 200"/>
+<circle cx="498" cy="233" r="6" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="2 pop 1.63 0.2 498 233"/>
+<circle cx="602" cy="216" r="6" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="2 pop 2.38 0.2 602 216"/>
+<circle cx="706" cy="236" r="6" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="2 pop 3.13 0.2 706 236"/>
+<circle cx="810" cy="222" r="10" fill="#15171c" data-an="2 pop 3.88 0.3 810 222"/>
+<text x="1028" y="230" font-size="24" fill="#15171c" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="2 fade 4.1 0.4">0.1–0.8%</text>
+</g>
+<g data-ph="3" data-step="2">
+<circle cx="810" cy="330" r="35" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="3 pop 1.8 0.3 810 330"/>
+<path d="M290 330 L810 330" fill="none" stroke="#58ac7f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="3 draw 0.2 1.5"/>
+<circle cx="394" cy="330" r="6" fill="#fff" stroke="#58ac7f" stroke-width="2" data-an="3 pop 0.44 0.2 394 330"/>
+<circle cx="498" cy="330" r="6" fill="#fff" stroke="#58ac7f" stroke-width="2" data-an="3 pop 0.74 0.2 498 330"/>
+<circle cx="602" cy="330" r="6" fill="#fff" stroke="#58ac7f" stroke-width="2" data-an="3 pop 1.04 0.2 602 330"/>
+<circle cx="706" cy="330" r="6" fill="#fff" stroke="#58ac7f" stroke-width="2" data-an="3 pop 1.34 0.2 706 330"/>
+<circle cx="810" cy="330" r="6" fill="#fff" stroke="#58ac7f" stroke-width="2" data-an="3 pop 1.64 0.2 810 330"/>
+<path d="M810 330 L831 303" fill="none" stroke="#6b4fbb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="3 draw 2.05 0.25"/>
+<circle cx="831" cy="303" r="10" fill="#2b7a51" data-an="3 pop 2.25 0.28 831 303"/>
+<text x="848" y="308" font-size="15" fill="#6b4fbb" font-weight="500" data-an="3 fade 2.4 0.3">offset</text>
+<text x="1028" y="338" font-size="24" fill="#2b7a51" font-weight="600" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="3 fade 2.6 0.4">100%</text>
+</g>
+<g>
+<circle cx="290" cy="114" r="5.5" fill="#434955"/>
+<circle cx="290" cy="222" r="5.5" fill="#434955"/>
+<circle cx="290" cy="330" r="5.5" fill="#58ac7f"/>
+</g>
+</svg>
+<!-- /anim:where -->
+                </div>
+                <div class="anim-foot"><span class="anim-hint">Swipe to see the rest</span><button class="anim-toggle" type="button"></button></div>
+            </figure>
+                <p>The offset is added to the final action and denoising stays deterministic. Median share of an injected perturbation that arrives at the executed action in its own direction, on Cosmos Policy: 0.04% from the initial noise, 0.1&ndash;0.8% from inside the denoising chain, 100% on the output.</p>
+            </div>
+
+            <div class="comp">
+                <div class="comp-head"><span class="n">b</span><h4>Structure: temporally coherent perturbation</h4></div>
+            <figure class="anim" data-anim="how">
+                <div class="anim-scroll">
+<!-- anim:how -->
+<svg class="vanim" data-anim="how" viewBox="0 0 840 396" role="img" aria-label="The hand seen from above over three decisions, for three shapes of noise on the action. White noise: 288 random values, 60 percent of scenes solved. One offset per chunk: 18 values, 59 percent. One persistent offset: 6 values, 59 percent." font-family="'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif" xmlns="http://www.w3.org/2000/svg">
+<g>
+<rect x="0" y="276" width="840" height="120" fill="#e4f2ea"/>
+<text x="12" y="22" font-size="13" fill="#767d8a" font-weight="600" letter-spacing="0.9">OUTPUT-SPACE NOISE</text>
+<text x="268" y="22" font-size="13" fill="#767d8a" font-weight="600" letter-spacing="0.9">HAND DISPLACEMENT</text>
+<text x="690" y="22" font-size="13" fill="#767d8a" font-weight="600" text-anchor="end" letter-spacing="0.9">RANDOM VALUES</text>
+<text x="828" y="22" font-size="13" fill="#767d8a" font-weight="600" text-anchor="end" letter-spacing="0.9">SCENES SOLVED</text>
+<path d="M0 36 L840 36" fill="none" stroke="#434955" stroke-width="1.3" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M0 156 L840 156" fill="none" stroke="#dde1e8" stroke-width="1" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="12" y="91" font-size="21" fill="#15171c" font-weight="500">White noise</text>
+<text x="12" y="113" font-size="15" fill="#767d8a">a new draw at every action</text>
+<text x="12" y="211" font-size="21" fill="#15171c" font-weight="500">Offset per chunk</text>
+<text x="12" y="233" font-size="15" fill="#767d8a">a new draw at every decision</text>
+<text x="12" y="331" font-size="21" fill="#2b7a51" font-weight="600">Persistent offset</text>
+<text x="12" y="353" font-size="15" fill="#2b7a51">one draw for all 3 decisions</text>
+</g>
+<g data-ph="1">
+<path d="M300 104 L300.78 103.17 L318.53 95.83 L308.66 96.01 L328.77 103.23 L319.85 79.71 L343.91 93.56 L358.5 96.23 L348.48 81.26 L381.14 78.64 L354.33 68.06 L368.93 77.83 L371.35 73.48 L382.47 76.66 L393.41 70.3 L384.91 69.6 L399 64" fill="none" stroke="#8a909c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="1 draw 0.8 1.4"/>
+<path d="M399 64 L398.48 65.49 L401.38 68.51 L410.45 72.34 L449.75 72.59 L435.43 63.18 L430.73 83.87 L438.33 83.42 L446.03 71.94 L456.33 76.21 L474.49 81.64 L468.51 88.77 L476.01 85.94 L481.2 92.33 L487.31 99.36 L485.87 94.3 L491 100" fill="none" stroke="#8a909c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="1 draw 2.5 1.4"/>
+<path d="M491 100 L490.52 103.69 L493.41 100.92 L483.51 108.66 L477.88 108.25 L473.29 102.67 L458 105.94 L469.73 126.34 L469.77 123.53 L463.82 121.54 L454.01 123.67 L464.55 114.89 L438.67 135.98 L442.45 128.36 L442.16 115.72 L443.62 132.22 L429 126" fill="none" stroke="#8a909c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="1 draw 4.2 1.4"/>
+<g opacity="0" data-an="1 fade 0.3 0.3 0 1; 1 move 0.8 1.4 L 429 126 300,104 300.78,103.17 318.53,95.83 308.66,96.01 328.77,103.23 319.85,79.71 343.91,93.56 358.5,96.23 348.48,81.26 381.14,78.64 354.33,68.06 368.93,77.83 371.35,73.48 382.47,76.66 393.41,70.3 384.91,69.6 399,64; 1 move 2.5 1.4 L 429 126 399,64 398.48,65.49 401.38,68.51 410.45,72.34 449.75,72.59 435.43,63.18 430.73,83.87 438.33,83.42 446.03,71.94 456.33,76.21 474.49,81.64 468.51,88.77 476.01,85.94 481.2,92.33 487.31,99.36 485.87,94.3 491,100; 1 move 4.2 1.4 L 429 126 491,100 490.52,103.69 493.41,100.92 483.51,108.66 477.88,108.25 473.29,102.67 458,105.94 469.73,126.34 469.77,123.53 463.82,121.54 454.01,123.67 464.55,114.89 438.67,135.98 442.45,128.36 442.16,115.72 443.62,132.22 429,126; 1 fade 5.75 0.3 1 0"><circle cx="429" cy="126" r="22" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2"/><circle cx="429" cy="126" r="3.2" fill="#15171c"/></g>
+<circle cx="399" cy="64" r="5" fill="#fff" stroke="#434955" stroke-width="1.6" data-an="1 pop 2.15 0.2 399 64"/>
+<text x="399" y="52" font-size="14.5" fill="#434955" text-anchor="middle" data-an="1 fade 2.2 0.25">1</text>
+<circle cx="491" cy="100" r="5" fill="#fff" stroke="#434955" stroke-width="1.6" data-an="1 pop 3.85 0.2 491 100"/>
+<text x="503" y="105" font-size="14.5" fill="#434955" text-anchor="start" data-an="1 fade 3.9 0.25">2</text>
+<circle cx="429" cy="126" r="5" fill="#fff" stroke="#434955" stroke-width="1.6" data-an="1 pop 5.55 0.2 429 126"/>
+<text x="417" y="131" font-size="14.5" fill="#434955" text-anchor="end" data-an="1 fade 5.6 0.25">3</text>
+<text x="690" y="105" font-size="26" fill="#15171c" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="1 fade 0.3 0.3; 1 count 0.8 1.4 0 96 6; 1 count 2.5 1.4 96 192 6; 1 count 4.2 1.4 192 288 6; 1 flash 0.8 4.8 #6b4fbb">288</text>
+<circle cx="300" cy="228" r="25" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="1 pop 0.3 0.3 300 228"/>
+<circle cx="374" cy="252" r="20" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="1 pop 2.18 0.3 374 252"/>
+<circle cx="335" cy="196" r="29" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="1 pop 3.88 0.3 335 196"/>
+<circle cx="304.62" cy="229.5" r="2.3" fill="#5d6370" data-an="1 show 0.89 0"/>
+<circle cx="309.25" cy="231" r="2.3" fill="#5d6370" data-an="1 show 0.98 0"/>
+<circle cx="313.88" cy="232.5" r="2.3" fill="#5d6370" data-an="1 show 1.06 0"/>
+<circle cx="318.5" cy="234" r="2.3" fill="#5d6370" data-an="1 show 1.15 0"/>
+<circle cx="323.12" cy="235.5" r="2.3" fill="#5d6370" data-an="1 show 1.24 0"/>
+<circle cx="327.75" cy="237" r="2.3" fill="#5d6370" data-an="1 show 1.32 0"/>
+<circle cx="332.38" cy="238.5" r="2.3" fill="#5d6370" data-an="1 show 1.41 0"/>
+<circle cx="337" cy="240" r="2.3" fill="#5d6370" data-an="1 show 1.5 0"/>
+<circle cx="341.62" cy="241.5" r="2.3" fill="#5d6370" data-an="1 show 1.59 0"/>
+<circle cx="346.25" cy="243" r="2.3" fill="#5d6370" data-an="1 show 1.68 0"/>
+<circle cx="350.88" cy="244.5" r="2.3" fill="#5d6370" data-an="1 show 1.76 0"/>
+<circle cx="355.5" cy="246" r="2.3" fill="#5d6370" data-an="1 show 1.85 0"/>
+<circle cx="360.12" cy="247.5" r="2.3" fill="#5d6370" data-an="1 show 1.94 0"/>
+<circle cx="364.75" cy="249" r="2.3" fill="#5d6370" data-an="1 show 2.02 0"/>
+<circle cx="369.38" cy="250.5" r="2.3" fill="#5d6370" data-an="1 show 2.11 0"/>
+<circle cx="371.56" cy="248.5" r="2.3" fill="#5d6370" data-an="1 show 2.59 0"/>
+<circle cx="369.12" cy="245" r="2.3" fill="#5d6370" data-an="1 show 2.67 0"/>
+<circle cx="366.69" cy="241.5" r="2.3" fill="#5d6370" data-an="1 show 2.76 0"/>
+<circle cx="364.25" cy="238" r="2.3" fill="#5d6370" data-an="1 show 2.85 0"/>
+<circle cx="361.81" cy="234.5" r="2.3" fill="#5d6370" data-an="1 show 2.94 0"/>
+<circle cx="359.38" cy="231" r="2.3" fill="#5d6370" data-an="1 show 3.02 0"/>
+<circle cx="356.94" cy="227.5" r="2.3" fill="#5d6370" data-an="1 show 3.11 0"/>
+<circle cx="354.5" cy="224" r="2.3" fill="#5d6370" data-an="1 show 3.2 0"/>
+<circle cx="352.06" cy="220.5" r="2.3" fill="#5d6370" data-an="1 show 3.29 0"/>
+<circle cx="349.62" cy="217" r="2.3" fill="#5d6370" data-an="1 show 3.38 0"/>
+<circle cx="347.19" cy="213.5" r="2.3" fill="#5d6370" data-an="1 show 3.46 0"/>
+<circle cx="344.75" cy="210" r="2.3" fill="#5d6370" data-an="1 show 3.55 0"/>
+<circle cx="342.31" cy="206.5" r="2.3" fill="#5d6370" data-an="1 show 3.64 0"/>
+<circle cx="339.88" cy="203" r="2.3" fill="#5d6370" data-an="1 show 3.72 0"/>
+<circle cx="337.44" cy="199.5" r="2.3" fill="#5d6370" data-an="1 show 3.81 0"/>
+<circle cx="340.31" cy="197.5" r="2.3" fill="#5d6370" data-an="1 show 4.29 0"/>
+<circle cx="345.62" cy="199" r="2.3" fill="#5d6370" data-an="1 show 4.38 0"/>
+<circle cx="350.94" cy="200.5" r="2.3" fill="#5d6370" data-an="1 show 4.46 0"/>
+<circle cx="356.25" cy="202" r="2.3" fill="#5d6370" data-an="1 show 4.55 0"/>
+<circle cx="361.56" cy="203.5" r="2.3" fill="#5d6370" data-an="1 show 4.64 0"/>
+<circle cx="366.88" cy="205" r="2.3" fill="#5d6370" data-an="1 show 4.72 0"/>
+<circle cx="372.19" cy="206.5" r="2.3" fill="#5d6370" data-an="1 show 4.81 0"/>
+<circle cx="377.5" cy="208" r="2.3" fill="#5d6370" data-an="1 show 4.9 0"/>
+<circle cx="382.81" cy="209.5" r="2.3" fill="#5d6370" data-an="1 show 4.99 0"/>
+<circle cx="388.12" cy="211" r="2.3" fill="#5d6370" data-an="1 show 5.08 0"/>
+<circle cx="393.44" cy="212.5" r="2.3" fill="#5d6370" data-an="1 show 5.16 0"/>
+<circle cx="398.75" cy="214" r="2.3" fill="#5d6370" data-an="1 show 5.25 0"/>
+<circle cx="404.06" cy="215.5" r="2.3" fill="#5d6370" data-an="1 show 5.34 0"/>
+<circle cx="409.38" cy="217" r="2.3" fill="#5d6370" data-an="1 show 5.42 0"/>
+<circle cx="414.69" cy="218.5" r="2.3" fill="#5d6370" data-an="1 show 5.51 0"/>
+<circle cx="374" cy="252" r="5" fill="#fff" stroke="#434955" stroke-width="1.6" data-an="1 pop 2.15 0.2 374 252"/>
+<text x="374" y="270" font-size="14.5" fill="#434955" text-anchor="middle" data-an="1 fade 2.2 0.25">1</text>
+<circle cx="335" cy="196" r="5" fill="#fff" stroke="#434955" stroke-width="1.6" data-an="1 pop 3.85 0.2 335 196"/>
+<text x="323" y="201" font-size="14.5" fill="#434955" text-anchor="end" data-an="1 fade 3.9 0.25">2</text>
+<circle cx="420" cy="220" r="5" fill="#fff" stroke="#434955" stroke-width="1.6" data-an="1 pop 5.55 0.2 420 220"/>
+<text x="432" y="225" font-size="14.5" fill="#434955" text-anchor="start" data-an="1 fade 5.6 0.25">3</text>
+<text x="690" y="225" font-size="26" fill="#15171c" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="1 fade 0.3 0.3; 1 count 0.55 0 0 6; 1 count 2.43 0 6 12; 1 count 4.13 0 12 18; 1 flash 0.55 0.55 #6b4fbb; 1 flash 2.43 0.55 #6b4fbb; 1 flash 4.13 0.55 #6b4fbb">18</text>
+<circle cx="300" cy="356" r="25" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="1 pop 0.3 0.3 300 356"/>
+<circle cx="304.62" cy="355.31" r="2.3" fill="#58ac7f" data-an="1 show 0.89 0"/>
+<circle cx="309.25" cy="354.62" r="2.3" fill="#58ac7f" data-an="1 show 0.98 0"/>
+<circle cx="313.88" cy="353.94" r="2.3" fill="#58ac7f" data-an="1 show 1.06 0"/>
+<circle cx="318.5" cy="353.25" r="2.3" fill="#58ac7f" data-an="1 show 1.15 0"/>
+<circle cx="323.12" cy="352.56" r="2.3" fill="#58ac7f" data-an="1 show 1.24 0"/>
+<circle cx="327.75" cy="351.88" r="2.3" fill="#58ac7f" data-an="1 show 1.32 0"/>
+<circle cx="332.38" cy="351.19" r="2.3" fill="#58ac7f" data-an="1 show 1.41 0"/>
+<circle cx="337" cy="350.5" r="2.3" fill="#58ac7f" data-an="1 show 1.5 0"/>
+<circle cx="341.62" cy="349.81" r="2.3" fill="#58ac7f" data-an="1 show 1.59 0"/>
+<circle cx="346.25" cy="349.12" r="2.3" fill="#58ac7f" data-an="1 show 1.68 0"/>
+<circle cx="350.88" cy="348.44" r="2.3" fill="#58ac7f" data-an="1 show 1.76 0"/>
+<circle cx="355.5" cy="347.75" r="2.3" fill="#58ac7f" data-an="1 show 1.85 0"/>
+<circle cx="360.12" cy="347.06" r="2.3" fill="#58ac7f" data-an="1 show 1.94 0"/>
+<circle cx="364.75" cy="346.38" r="2.3" fill="#58ac7f" data-an="1 show 2.02 0"/>
+<circle cx="369.38" cy="345.69" r="2.3" fill="#58ac7f" data-an="1 show 2.11 0"/>
+<circle cx="378.62" cy="344.31" r="2.3" fill="#58ac7f" data-an="1 show 2.59 0"/>
+<circle cx="383.25" cy="343.62" r="2.3" fill="#58ac7f" data-an="1 show 2.67 0"/>
+<circle cx="387.88" cy="342.94" r="2.3" fill="#58ac7f" data-an="1 show 2.76 0"/>
+<circle cx="392.5" cy="342.25" r="2.3" fill="#58ac7f" data-an="1 show 2.85 0"/>
+<circle cx="397.12" cy="341.56" r="2.3" fill="#58ac7f" data-an="1 show 2.94 0"/>
+<circle cx="401.75" cy="340.88" r="2.3" fill="#58ac7f" data-an="1 show 3.02 0"/>
+<circle cx="406.38" cy="340.19" r="2.3" fill="#58ac7f" data-an="1 show 3.11 0"/>
+<circle cx="411" cy="339.5" r="2.3" fill="#58ac7f" data-an="1 show 3.2 0"/>
+<circle cx="415.62" cy="338.81" r="2.3" fill="#58ac7f" data-an="1 show 3.29 0"/>
+<circle cx="420.25" cy="338.12" r="2.3" fill="#58ac7f" data-an="1 show 3.38 0"/>
+<circle cx="424.88" cy="337.44" r="2.3" fill="#58ac7f" data-an="1 show 3.46 0"/>
+<circle cx="429.5" cy="336.75" r="2.3" fill="#58ac7f" data-an="1 show 3.55 0"/>
+<circle cx="434.12" cy="336.06" r="2.3" fill="#58ac7f" data-an="1 show 3.64 0"/>
+<circle cx="438.75" cy="335.38" r="2.3" fill="#58ac7f" data-an="1 show 3.72 0"/>
+<circle cx="443.38" cy="334.69" r="2.3" fill="#58ac7f" data-an="1 show 3.81 0"/>
+<circle cx="452.62" cy="333.31" r="2.3" fill="#58ac7f" data-an="1 show 4.29 0"/>
+<circle cx="457.25" cy="332.62" r="2.3" fill="#58ac7f" data-an="1 show 4.38 0"/>
+<circle cx="461.88" cy="331.94" r="2.3" fill="#58ac7f" data-an="1 show 4.46 0"/>
+<circle cx="466.5" cy="331.25" r="2.3" fill="#58ac7f" data-an="1 show 4.55 0"/>
+<circle cx="471.12" cy="330.56" r="2.3" fill="#58ac7f" data-an="1 show 4.64 0"/>
+<circle cx="475.75" cy="329.88" r="2.3" fill="#58ac7f" data-an="1 show 4.72 0"/>
+<circle cx="480.38" cy="329.19" r="2.3" fill="#58ac7f" data-an="1 show 4.81 0"/>
+<circle cx="485" cy="328.5" r="2.3" fill="#58ac7f" data-an="1 show 4.9 0"/>
+<circle cx="489.62" cy="327.81" r="2.3" fill="#58ac7f" data-an="1 show 4.99 0"/>
+<circle cx="494.25" cy="327.12" r="2.3" fill="#58ac7f" data-an="1 show 5.08 0"/>
+<circle cx="498.88" cy="326.44" r="2.3" fill="#58ac7f" data-an="1 show 5.16 0"/>
+<circle cx="503.5" cy="325.75" r="2.3" fill="#58ac7f" data-an="1 show 5.25 0"/>
+<circle cx="508.12" cy="325.06" r="2.3" fill="#58ac7f" data-an="1 show 5.34 0"/>
+<circle cx="512.75" cy="324.38" r="2.3" fill="#58ac7f" data-an="1 show 5.42 0"/>
+<circle cx="517.38" cy="323.69" r="2.3" fill="#58ac7f" data-an="1 show 5.51 0"/>
+<circle cx="374" cy="345" r="5" fill="#fff" stroke="#2b7a51" stroke-width="1.8" data-an="1 pop 2.15 0.2 374 345"/>
+<text x="374" y="333" font-size="14.5" fill="#434955" text-anchor="middle" data-an="1 fade 2.2 0.25">1</text>
+<circle cx="448" cy="334" r="5" fill="#fff" stroke="#2b7a51" stroke-width="1.8" data-an="1 pop 3.85 0.2 448 334"/>
+<text x="448" y="322" font-size="14.5" fill="#434955" text-anchor="middle" data-an="1 fade 3.9 0.25">2</text>
+<circle cx="522" cy="323" r="5" fill="#fff" stroke="#2b7a51" stroke-width="1.8" data-an="1 pop 5.55 0.2 522 323"/>
+<text x="522" y="311" font-size="14.5" fill="#434955" text-anchor="middle" data-an="1 fade 5.6 0.25">3</text>
+<text x="690" y="345" font-size="26" fill="#2b7a51" font-weight="600" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="1 fade 0.3 0.3; 1 count 0.55 0 0 6; 1 flash 0.55 0.55 #6b4fbb">6</text>
+</g>
+<g data-ph="2" data-step="1">
+<text x="828" y="105" font-size="26" fill="#15171c" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="2 fade 0.15 0.4">60%</text>
+<text x="828" y="225" font-size="26" fill="#15171c" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="2 fade 0.4 0.4">59%</text>
+<text x="828" y="345" font-size="26" fill="#2b7a51" font-weight="600" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace" data-an="2 fade 0.65 0.4">59%</text>
+</g>
+<g>
+<text x="267" y="109" font-size="14.5" fill="#767d8a" text-anchor="end">start</text>
+<circle cx="300" cy="104" r="4.2" fill="#15171c"/>
+<text x="267" y="233" font-size="14.5" fill="#767d8a" text-anchor="end">start</text>
+<circle cx="300" cy="228" r="4.2" fill="#15171c"/>
+<text x="267" y="361" font-size="14.5" fill="#767d8a" text-anchor="end">start</text>
+<circle cx="300" cy="356" r="4.2" fill="#15171c"/>
+</g>
+</svg>
+<!-- /anim:how -->
+                </div>
+                <div class="anim-foot"><span class="anim-hint">Swipe to see the rest</span><button class="anim-toggle" type="button"></button></div>
+            </figure>
+                <p>One offset is held over the chunk and over consecutive decisions, so the hand moves in one direction. With 8 perturbed attempts per scene, a persistent offset solves as many scenes as white noise (59% against 60%), with 6 random values per window instead of 288.</p>
+            </div>
+
+            <div class="comp">
+                <div class="comp-head"><span class="n">c</span><h4>Timing: windowed exploration</h4></div>
+            <figure class="anim" data-anim="when">
+                <div class="anim-scroll">
+<!-- anim:when -->
+<svg class="vanim" data-anim="when" viewBox="0 0 1040 336" role="img" aria-label="Share of scenes solved by at least one of 8 perturbed attempts against the start of a three-decision exploration window. Without perturbation: 41 percent in one attempt. Window at the start of the episode: 59 percent. Window starting at decision 16: 43 percent." font-family="'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif" xmlns="http://www.w3.org/2000/svg">
+<defs><clipPath id="pgw-rev"><rect x="334" y="0" width="548" height="336" data-an="3 attr 0.3 2.6 width 6 548"/></clipPath></defs>
+<g>
+<path d="M320 292 L956 292" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M949 287.5 L957 292 L949 296.5" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="340" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="367" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="394" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="421" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="448" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="475" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="502" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="529" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="556" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="583" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="610" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="637" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="664" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="691" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="718" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="745" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="772" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="799" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="826" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="853" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="880" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="907" cy="292" r="3.3" fill="#a9afba"/>
+<circle cx="934" cy="292" r="3.3" fill="#a9afba"/>
+<text x="328" y="326" font-size="15" fill="#767d8a">episode start</text>
+<text x="956" y="326" font-size="15" fill="#767d8a" text-anchor="end">later in the episode</text>
+</g>
+<g data-ph="1">
+<path d="M326 238 L915 238" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="6 5" data-an="1 fade 0.1 0.5"/>
+<text x="300" y="251" font-size="40" fill="#434955" font-weight="600" text-anchor="end" data-an="1 fade 0.3 0.4">41%</text>
+<text x="300" y="275" font-size="15.5" fill="#767d8a" text-anchor="end" data-an="1 fade 0.3 0.4">no perturbation, one attempt</text>
+</g>
+<g data-ph="2" data-step="1">
+<g data-an="2 fade 0.1 0.35"><rect x="328" y="268" width="78" height="38" rx="4" fill="#e4f2ea"/><circle cx="340" cy="292" r="3.6" fill="#2b7a51"/><path d="M340 292 L340 275 M336 280 L340 275 L344 280" fill="none" stroke="#2b7a51" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="367" cy="292" r="3.6" fill="#2b7a51"/><path d="M367 292 L367 275 M363 280 L367 275 L371 280" fill="none" stroke="#2b7a51" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="394" cy="292" r="3.6" fill="#2b7a51"/><path d="M394 292 L394 275 M390 280 L394 275 L398 280" fill="none" stroke="#2b7a51" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M340 266 L340 85.32" fill="none" stroke="#58ac7f" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" pathLength="1" data-an="2 draw 0.4 0.45"/>
+<circle cx="340" cy="76.32" r="7" fill="#58ac7f" data-an="2 pop 0.8 0.25 340 76.32"/>
+<text x="300" y="89.32" font-size="40" fill="#2b7a51" font-weight="700" text-anchor="end" data-an="2 fade 0.9 0.4">59%</text>
+<text x="300" y="113.32" font-size="15.5" fill="#2b7a51" text-anchor="end" data-an="2 fade 0.9 0.4">window at the episode start</text>
+</g>
+<g data-ph="3" data-step="2">
+<g clip-path="url(#pgw-rev)"><path d="M340 76.32 L367 85.78 L394 87.5 L421 99.54 L448 106.42 L475 118.46 L502 137.38 L529 154.58 L556 164.9 L583 164.04 L610 160.6 L637 164.04 L664 172.64 L691 176.94 L718 194.14 L745 201.88 L772 214.78 L799 217.36 L826 224.24 L853 226.82 L880 232.84" fill="none" stroke="#58ac7f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g data-an="3 fade 0.05 0.25; 3 move 0.3 2.08 X 772 0 340,0 772,0"><rect x="760" y="268" width="78" height="38" rx="4" fill="#eceef2"/><circle cx="772" cy="292" r="3.6" fill="#434955"/><path d="M772 292 L772 275 M768 280 L772 275 L776 280" fill="none" stroke="#434955" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="799" cy="292" r="3.6" fill="#434955"/><path d="M799 292 L799 275 M795 280 L799 275 L803 280" fill="none" stroke="#434955" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="826" cy="292" r="3.6" fill="#434955"/><path d="M826 292 L826 275 M822 280 L826 275 L830 280" fill="none" stroke="#434955" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M772 266 L772 221.78" fill="none" stroke="#9aa0aa" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" data-an="3 fade 2.38 0.3"/>
+<circle cx="772" cy="214.78" r="6" fill="#434955" data-an="3 pop 2.35 0.22 772 214.78"/>
+<text x="788" y="184.78" font-size="40" fill="#15171c" font-weight="600" data-an="3 fade 2.38 0.35">43%</text>
+<text x="788" y="206.78" font-size="15.5" fill="#434955" data-an="3 fade 2.38 0.35">window late in the episode</text>
+</g>
+</svg>
+<!-- /anim:when -->
+                </div>
+                <div class="anim-foot"><span class="anim-hint">Swipe to see the rest</span><button class="anim-toggle" type="button"></button></div>
+            </figure>
+                <p>The offset acts only inside a short exploration window of three decisions. With 8 perturbed attempts, a window at the start of the episode solves 59% of the scenes, against 41% for one attempt without perturbation; a window that starts at decision 16 solves 43%. The start of the window is drawn from a prior estimated per task before training.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">Training</div>
+            <h3>One scene: an anchor rollout and 16 exploring rollouts in antithetic pairs</h3>
+            <figure class="anim" data-anim="grpo">
+                <div class="anim-scroll">
+<!-- anim:grpo -->
+<svg class="vanim" data-anim="grpo" viewBox="0 0 1040 330" role="img" aria-label="One training scene. The anchor rollout runs without perturbation and fails. From decision P, sixteen exploring rollouts in eight antithetic pairs keep one persistent offset for three decisions and then continue unperturbed. The ones that succeed are reinforced." font-family="'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif" xmlns="http://www.w3.org/2000/svg">
+<g data-ph="2" data-step="1">
+<rect x="304" y="46" width="264" height="240" fill="#e4f2ea" data-an="2 fade 0.1 0.4"/>
+</g>
+<g>
+<path d="M40 166 L920 166" fill="none" stroke="#d5d9e0" stroke-width="1.4" stroke-linecap="butt" stroke-linejoin="round"/>
+<circle cx="40" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="128" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="216" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="304" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="392" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="480" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="568" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="656" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="744" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="832" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<circle cx="920" cy="166" r="5.5" fill="#fff" stroke="#c9ced6" stroke-width="1.4"/>
+<text x="40" y="194" font-size="14.5" fill="#767d8a" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,Menlo,monospace">0</text>
+<text x="920" y="318" font-size="14.5" fill="#767d8a" text-anchor="end">decision</text>
+</g>
+<g data-ph="2" data-step="1">
+<text x="436" y="30" font-size="15.5" fill="#6b4fbb" font-weight="500" text-anchor="middle" data-an="2 fade 0.3 0.35">exploration window: one offset</text>
+<text x="744" y="30" font-size="15.5" fill="#434955" text-anchor="middle" data-an="2 fade 1.75 0.35">unperturbed again</text>
+<text x="960" y="120" font-size="16" fill="#434955" data-an="2 fade 1.75 0.35">+<tspan font-family="'Newsreader','Iowan Old Style','Times New Roman',serif" font-style="italic" font-size="19">ε</tspan></text>
+<text x="960" y="224" font-size="16" fill="#434955" data-an="2 fade 1.75 0.35">−<tspan font-family="'Newsreader','Iowan Old Style','Times New Roman',serif" font-style="italic" font-size="19">ε</tspan></text>
+<circle cx="304" cy="166" r="24" fill="#6b4fbb" fill-opacity=".13" stroke="#6b4fbb" stroke-opacity=".5" stroke-width="1.2" data-an="2 pop 0.2 0.3 304 166"/>
+<path d="M304 166 L568 78" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" data-an="2 draw 0.63 1.05"/>
+<path d="M568 78 C630 63.53 736 66.8 920 66.8" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 1.68 1.28"/>
+<path d="M304 166 L568 254" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.65 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 254 C630 268.47 736 265.2 920 265.2" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.7 1.29; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 89" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.61 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 89 C630 76.34 736 79.2 920 79.2" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.66 1.35; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 243" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.71 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 243 C630 255.66 736 252.8 920 252.8" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.76 1.45; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 100" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" data-an="2 draw 0.69 1.05"/>
+<path d="M568 100 C630 89.15 736 91.6 920 91.6" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 1.74 1.31"/>
+<path d="M304 166 L568 232" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.66 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 232 C630 242.85 736 240.4 920 240.4" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.71 1.32; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 111" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" data-an="2 draw 0.62 1.05"/>
+<path d="M568 111 C630 101.96 736 104 920 104" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 1.67 1.28"/>
+<path d="M304 166 L568 221" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.63 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 221 C630 230.04 736 228 920 228" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.68 1.48; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 122" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.7 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 122 C630 114.77 736 116.4 920 116.4" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.75 1.45; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 210" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.7 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 210 C630 217.23 736 215.6 920 215.6" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.75 1.3; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 133" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" data-an="2 draw 0.64 1.05"/>
+<path d="M568 133 C630 127.58 736 128.8 920 128.8" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 1.69 1.41"/>
+<path d="M304 166 L568 199" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.69 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 199 C630 204.43 736 203.2 920 203.2" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.74 1.46; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 144" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.71 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 144 C630 140.38 736 141.2 920 141.2" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.76 1.27; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 188" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" data-an="2 draw 0.67 1.05"/>
+<path d="M568 188 C630 191.62 736 190.8 920 190.8" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="2 draw 1.72 1.42"/>
+<path d="M304 166 L568 155" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.66 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 155 C630 153.19 736 153.6 920 153.6" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.71 1.29; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M304 166 L568 177" fill="none" stroke="#6b4fbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-opacity=".8" opacity=".3" data-an="2 draw 0.66 1.05; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M568 177 C630 178.81 736 178.4 920 178.4" fill="none" stroke="#9aa0aa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" opacity=".3" data-an="2 draw 1.71 1.27; 3 fade 0.1 0.5 1 0.3"/>
+<path d="M937.4 67 l3.31 3.68 l5.98 -8.05" fill="none" stroke="#2e7d32" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" data-an="2 pop 3.15 0.22 942 66.8"/>
+<path d="M938.3 261.5 L945.7 268.9 M938.3 268.9 L945.7 261.5" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.18 0.22 942 265.2; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M938.3 75.5 L945.7 82.9 M938.3 82.9 L945.7 75.5" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.21 0.22 942 79.2; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M938.3 249.1 L945.7 256.5 M938.3 256.5 L945.7 249.1" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.24 0.22 942 252.8; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M937.4 91.8 l3.31 3.68 l5.98 -8.05" fill="none" stroke="#2e7d32" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" data-an="2 pop 3.27 0.22 942 91.6"/>
+<path d="M938.3 236.7 L945.7 244.1 M938.3 244.1 L945.7 236.7" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.3 0.22 942 240.4; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M937.4 104.2 l3.31 3.68 l5.98 -8.05" fill="none" stroke="#2e7d32" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" data-an="2 pop 3.33 0.22 942 104"/>
+<path d="M938.3 224.3 L945.7 231.7 M938.3 231.7 L945.7 224.3" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.36 0.22 942 228; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M938.3 112.7 L945.7 120.1 M938.3 120.1 L945.7 112.7" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.39 0.22 942 116.4; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M938.3 211.9 L945.7 219.3 M938.3 219.3 L945.7 211.9" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.42 0.22 942 215.6; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M937.4 129 l3.31 3.68 l5.98 -8.05" fill="none" stroke="#2e7d32" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" data-an="2 pop 3.45 0.22 942 128.8"/>
+<path d="M938.3 199.5 L945.7 206.9 M938.3 206.9 L945.7 199.5" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.48 0.22 942 203.2; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M938.3 137.5 L945.7 144.9 M938.3 144.9 L945.7 137.5" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.51 0.22 942 141.2; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M937.4 191 l3.31 3.68 l5.98 -8.05" fill="none" stroke="#2e7d32" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" data-an="2 pop 3.54 0.22 942 190.8"/>
+<path d="M938.3 149.9 L945.7 157.3 M938.3 157.3 L945.7 149.9" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.57 0.22 942 153.6; 3 fade 0.1 0.5 1 0.4"/>
+<path d="M938.3 174.7 L945.7 182.1 M938.3 182.1 L945.7 174.7" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".4" data-an="2 pop 3.6 0.22 942 178.4; 3 fade 0.1 0.5 1 0.4"/>
+</g>
+<g data-ph="3" data-step="2">
+<path d="M304 166 L568 78 C630 63.53 736 66.8 920 66.8" fill="none" stroke="#58ac7f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="3 draw 0.15 0.8"/>
+<path d="M304 166 L568 100 C630 89.15 736 91.6 920 91.6" fill="none" stroke="#58ac7f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="3 draw 0.2 0.8"/>
+<path d="M304 166 L568 111 C630 101.96 736 104 920 104" fill="none" stroke="#58ac7f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="3 draw 0.25 0.8"/>
+<path d="M304 166 L568 133 C630 127.58 736 128.8 920 128.8" fill="none" stroke="#58ac7f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="3 draw 0.3 0.8"/>
+<path d="M304 166 L568 188 C630 191.62 736 190.8 920 190.8" fill="none" stroke="#58ac7f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="3 draw 0.35 0.8"/>
+</g>
+<g data-ph="1">
+<path d="M40 166 L920 166" fill="none" stroke="#434955" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-an="1 draw 0.3 2"/>
+<circle cx="40" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 0.25 0.2 40 166"/>
+<circle cx="128" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 0.45 0.2 128 166"/>
+<circle cx="216" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 0.65 0.2 216 166"/>
+<circle cx="304" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 0.85 0.2 304 166"/>
+<circle cx="392" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 1.05 0.2 392 166"/>
+<circle cx="480" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 1.25 0.2 480 166"/>
+<circle cx="568" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 1.45 0.2 568 166"/>
+<circle cx="656" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 1.65 0.2 656 166"/>
+<circle cx="744" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 1.85 0.2 744 166"/>
+<circle cx="832" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 2.05 0.2 832 166"/>
+<circle cx="920" cy="166" r="5.5" fill="#fff" stroke="#434955" stroke-width="1.8" data-an="1 pop 2.25 0.2 920 166"/>
+<text x="172" y="144" font-size="15" fill="#434955" text-anchor="middle" data-an="1 fade 0.8 0.35">unperturbed</text>
+<path d="M938.3 162.3 L945.7 169.7 M938.3 169.7 L945.7 162.3" fill="none" stroke="#c62828" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" data-an="1 pop 2.4 0.25 942 166"/>
+<text x="960" y="171.5" font-size="16" fill="#15171c" font-weight="500" data-an="1 fade 2.5 0.3">anchor</text>
+</g>
+<g data-ph="2" data-step="1">
+<circle cx="304" cy="166" r="7.5" fill="#15171c" data-an="2 pop 0.3 0.25 304 166"/>
+<text x="304" y="211" font-size="21" fill="#15171c" text-anchor="middle" font-family="'Newsreader','Iowan Old Style','Times New Roman',serif" font-style="italic" data-an="2 fade 0.35 0.3">P</text>
+</g>
+</svg>
+<!-- /anim:grpo -->
+                </div>
+                <div class="anim-foot"><span class="anim-hint">Swipe to see the rest</span><button class="anim-toggle" type="button"></button></div>
+            </figure>
+            <p>The anchor rollout runs without perturbation. From decision <i>P</i>, 16 exploring rollouts in 8 antithetic pairs (+&epsilon;, &minus;&epsilon;) keep one persistent offset for three decisions, then continue unperturbed. The rollouts that do better than their group are reinforced, with task success as the only reward. Each RL update uses 32 new scenes and 544 rollouts.</p>
+        </div>
+    </div>
+</section>
+
+<section id="results" class="tint">
+    <div class="wrap">
+        <h2>Results</h2>
+
+        <div class="card">
+            <div class="step-tag">Three simulation benchmarks and the real world</div>
+            <h3>Multi-task RL with one LoRA adapter per benchmark improves a world action model and a VLA everywhere</h3>
+            <p>For each base policy, Cosmos Policy (a world action model) and &pi;<sub>0.5</sub> (a vision-language-action model), PACE-GRPO trains a single LoRA adapter jointly on all tasks of a benchmark: 24 RoboCasa tasks, 40 LIBERO-Plus tasks, 9 DexSuite tasks and 3 real-robot tasks.</p>
+            <div class="side">
+                <img class="fig" src="resources/figs/bars_panels.png" alt="Mean success of the base policy and of PACE-GRPO for pi0.5 and Cosmos Policy on RoboCasa, LIBERO-Plus and DexSuite">
+                <div class="table-wrap">
+                    <table class="res-table compact">
+                        <thead>
+                            <tr><th rowspan="2">Benchmark</th><th colspan="3" class="grp">Cosmos Policy</th><th colspan="3" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                            <tr><th>Base</th><th>Ours</th><th>&Delta;</th><th class="sep">Base</th><th>Ours</th><th>&Delta;</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>RoboCasa<br><span class="sub">24 tasks</span></td><td>66.3</td><td>75.5</td><td class="gain">+9.2</td><td class="sep">66.1</td><td>78.6</td><td class="gain">+12.5</td></tr>
+                            <tr><td>LIBERO-Plus<br><span class="sub">40 tasks</span></td><td>81.4</td><td>89.1</td><td class="gain">+7.7</td><td class="sep">85.2</td><td>88.6</td><td class="gain">+3.4</td></tr>
+                            <tr><td>DexSuite<br><span class="sub">9 Allegro tasks</span></td><td>66.5</td><td>82.9</td><td class="gain">+16.4</td><td class="sep">58.2</td><td>71.6</td><td class="gain">+13.4</td></tr>
+                            <tr class="group"><td>Real UR5<br><span class="sub">3 tasks</span></td><td>26.7</td><td>60.0</td><td class="gain">+33.3</td><td class="sep">16.7</td><td>36.7</td><td class="gain">+20.0</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="tcap">Mean success rate (%); &Delta; in percentage points. RoboCasa and DexSuite: 50 scenes &times; 3 evaluation seeds per task (150 episodes); LIBERO-Plus: all 10,030 benchmark episodes; real UR5: 10 trials per task and policy.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">RoboCasa &middot; state of the art</div>
+            <h3>Comparison with RGB-based state-of-the-art policies on RoboCasa</h3>
+            <p>One adapter is trained jointly on all 24 tasks. Starting from &pi;<sub>0.5</sub>, PACE-GRPO raises mean success from 66.1% to 78.6%, the highest in the table; starting from Cosmos Policy, from 66.3% to 75.5%.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead><tr><th>Method</th><th>Mean success (%)</th></tr></thead>
+                    <tbody>
+                        <tr><td>UWM</td><td>60.8</td></tr>
+                        <tr><td>&pi;<sub>0</sub></td><td>62.5</td></tr>
+                        <tr><td>GR00T-N1.5</td><td>64.1</td></tr>
+                        <tr><td>Video Policy</td><td>66.0</td></tr>
+                        <tr><td>FLARE</td><td>66.4</td></tr>
+                        <tr><td>&pi;<sub>0.5</sub></td><td>65.8</td></tr>
+                        <tr><td>Cosmos Policy (reported)</td><td>67.1</td></tr>
+                        <tr class="group"><td>Cosmos Policy (reproduced)</td><td>66.3 <span class="sub">&plusmn; 1.3</span></td></tr>
+                        <tr class="ours"><td>Cosmos Policy + PACE-GRPO</td><td>75.5 <span class="sub">&plusmn; 0.7</span></td></tr>
+                        <tr><td>&pi;<sub>0.5</sub> (reproduced)</td><td>66.1 <span class="sub">&plusmn; 0.6</span></td></tr>
+                        <tr class="ours"><td>&pi;<sub>0.5</sub> + PACE-GRPO</td><td><b>78.6</b> <span class="sub">&plusmn; 1.2</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Mean success over the 24 tasks. Rows above the line: reported numbers. Reproduced and PACE-GRPO rows: 150 test episodes per task (50 scenes &times; 3 seeds); &plusmn; over the three seeds.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">RL baselines</div>
+            <h3>PACE-GRPO adds 15.0 and 10.1 points, more than DSRL, &pi;<sub>RL</sub> and Flow-GRPO</h3>
+            <p>All methods start from the same base policy, train jointly on the eight hardest RoboCasa tasks and use the same number of RL updates; &pi;<sub>RL</sub> is evaluated on &pi;<sub>0.5</sub>. With Cosmos Policy, neither DSRL nor Flow-GRPO improves over the base policy: both explore through the sampler, whose noise Cosmos Policy strongly attenuates.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Method</th><th rowspan="2">Explores in</th><th colspan="2" class="grp">Cosmos Policy</th><th colspan="2" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Success</th><th>&Delta;</th><th class="sep">Success</th><th>&Delta;</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Base policy</td><td>&ndash;</td><td>39.3</td><td>&ndash;</td><td class="sep">45.8</td><td>&ndash;</td></tr>
+                        <tr><td>+ DSRL</td><td>initial noise</td><td>38.6</td><td class="loss">&minus;0.7</td><td class="sep">47.8</td><td class="gain">+2.0</td></tr>
+                        <tr><td>+ &pi;<sub>RL</sub></td><td>denoising chain</td><td>&ndash;</td><td>&ndash;</td><td class="sep">50.9</td><td class="gain">+5.1</td></tr>
+                        <tr><td>+ Flow-GRPO</td><td>denoising chain</td><td>38.1</td><td class="loss">&minus;1.2</td><td class="sep">48.2</td><td class="gain">+2.4</td></tr>
+                        <tr class="ours"><td>+ PACE-GRPO</td><td>action output</td><td><b>54.3</b></td><td class="gain">+15.0</td><td class="sep"><b>55.9</b></td><td class="gain">+10.1</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Mean success rate (%) on the eight hard RoboCasa tasks; &Delta;: gain over the base policy.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">RoboCasa</div>
+            <h3>One adapter on all 24 RoboCasa tasks: per-task gains for both policies</h3>
+            <img class="fig" src="resources/figs/robocasa24_pertask.png" alt="Per-task success of the base policy and of the 24-task adapter for Cosmos Policy and pi0.5">
+            <p class="tcap">Success (%) of the base policy and of the adapter trained jointly on all 24 tasks, over 150 test episodes per task (50 scenes &times; 3 evaluation seeds). Numbers above the bars give the change in percentage points; brackets group the tasks by family.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">RoboCasa &middot; task coverage</div>
+            <h3>Training on the eight hard tasks keeps the other 16; one adapter per task goes furthest</h3>
+            <p>Cosmos Policy. Each row trains one adapter jointly on the indicated tasks, except the last, which trains 24 separate adapters, one per task, at about six times the training compute of the shared 24-task adapter.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead><tr><th>Method</th><th>RL tasks</th><th>Hard 8</th><th>Other 16</th><th>All 24</th></tr></thead>
+                    <tbody>
+                        <tr><td>Base policy</td><td>&ndash;</td><td>39.3</td><td>79.9</td><td>66.3</td></tr>
+                        <tr class="ours"><td>+ PACE-GRPO</td><td>8</td><td><b>54.3</b></td><td>80.9</td><td>72.0</td></tr>
+                        <tr class="ours"><td>+ PACE-GRPO</td><td>24</td><td>51.9</td><td><b>87.3</b></td><td><b>75.5</b></td></tr>
+                        <tr class="group"><td>+ PACE-GRPO</td><td>24 &times; 1</td><td>60.4</td><td>92.1</td><td>81.5</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Average success rate (%) on the eight hard tasks, the remaining 16 tasks and all 24 RoboCasa tasks. The remaining 16 tasks are excluded from RL in the eight-task setting and included in the 24-task setting. Bold: best result with a single shared adapter.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">Ablations</div>
+            <h3>Removing any one component costs success, on both policies</h3>
+            <p>Each row changes one component of PACE-GRPO and keeps the rest of the recipe.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Variant</th><th colspan="2" class="grp">Cosmos Policy</th><th colspan="2" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Success</th><th>&Delta;</th><th class="sep">Success</th><th>&Delta;</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="ours"><td>PACE-GRPO</td><td><b>54.3</b></td><td>&ndash;</td><td class="sep"><b>55.9</b></td><td>&ndash;</td></tr>
+                        <tr class="group"><td>Output-space &rarr; in-chain perturbation</td><td>20.1</td><td class="loss">&minus;34.2</td><td class="sep">47.1</td><td class="loss">&minus;8.8</td></tr>
+                        <tr><td>Persistent offset &rarr; white noise</td><td>43.7</td><td class="loss">&minus;10.6</td><td class="sep">49.4</td><td class="loss">&minus;6.5</td></tr>
+                        <tr><td>Persistent offset &rarr; offset per chunk</td><td>48.8</td><td class="loss">&minus;5.5</td><td class="sep">51.3</td><td class="loss">&minus;4.6</td></tr>
+                        <tr><td>Window &rarr; first 20 / 32 decisions<sup>&dagger;</sup></td><td>50.4</td><td class="loss">&minus;3.9</td><td class="sep">52.0</td><td class="loss">&minus;3.9</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Mean success rate (%) on the eight hard RoboCasa tasks; &Delta;: difference from PACE-GRPO. <sup>&dagger;</sup>First 20 decisions for Cosmos Policy, first 32 for &pi;<sub>0.5</sub>.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">LIBERO-Plus</div>
+            <h3>Under every perturbation both policies improve, most under robot-start and camera changes</h3>
+            <p>One adapter per policy is trained jointly on all 40 LIBERO-Plus tasks, on scenes generated online with perturbation parameters, assets and instruction paraphrases disjoint from those of the benchmark.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Perturbation</th><th colspan="3" class="grp">Cosmos Policy</th><th colspan="3" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Base</th><th>+ PACE-GRPO</th><th>&Delta;</th><th class="sep">Base</th><th>+ PACE-GRPO</th><th>&Delta;</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Camera</td><td>73.3</td><td>86.6</td><td class="gain">+13.3</td><td class="sep">73.2</td><td>80.9</td><td class="gain">+7.7</td></tr>
+                        <tr><td>Robot</td><td>55.4</td><td>75.0</td><td class="gain">+19.6</td><td class="sep">76.6</td><td>82.0</td><td class="gain">+5.4</td></tr>
+                        <tr><td>Language</td><td>89.5</td><td>92.3</td><td class="gain">+2.8</td><td class="sep">87.1</td><td>89.1</td><td class="gain">+2.0</td></tr>
+                        <tr><td>Light</td><td>98.4</td><td>99.8</td><td class="gain">+1.4</td><td class="sep">97.2</td><td>97.3</td><td class="gain">+0.1</td></tr>
+                        <tr><td>Background</td><td>86.8</td><td>92.4</td><td class="gain">+5.6</td><td class="sep">96.1</td><td>97.9</td><td class="gain">+1.8</td></tr>
+                        <tr><td>Noise</td><td>87.6</td><td>94.4</td><td class="gain">+6.8</td><td class="sep">86.7</td><td>90.9</td><td class="gain">+4.2</td></tr>
+                        <tr><td>Layout</td><td>85.0</td><td>86.9</td><td class="gain">+1.9</td><td class="sep">86.5</td><td>87.6</td><td class="gain">+1.1</td></tr>
+                        <tr class="ours"><td><b>All</b></td><td>81.4</td><td><b>89.1</b></td><td class="gain">+7.7</td><td class="sep">85.2</td><td><b>88.6</b></td><td class="gain">+3.4</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Success rates (%) before (Base) and after RL with PACE-GRPO. Each row reports success on the episodes with the indicated perturbation; &ldquo;All&rdquo; pools all 10,030 evaluation episodes. &Delta;: change with respect to Base.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">DexSuite</div>
+            <h3>With an Allegro hand, &pi;<sub>0.5</sub> improves on all nine tasks and Cosmos Policy on eight</h3>
+            <p>One adapter per policy is trained jointly on the nine Allegro-hand tasks; exploration perturbs both the arm and the hand action dimensions.</p>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Task</th><th colspan="3" class="grp">Cosmos Policy</th><th colspan="3" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Base</th><th>+ PACE-GRPO</th><th>&Delta;</th><th class="sep">Base</th><th>+ PACE-GRPO</th><th>&Delta;</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Reach</td><td>94.0</td><td>98.0</td><td class="gain">+4.0</td><td class="sep">81.3</td><td>95.3</td><td class="gain">+14.0</td></tr>
+                        <tr><td>Pick and place</td><td>79.3</td><td>97.3</td><td class="gain">+18.0</td><td class="sep">67.3</td><td>85.3</td><td class="gain">+18.0</td></tr>
+                        <tr><td>Mug</td><td>81.3</td><td>94.7</td><td class="gain">+13.3</td><td class="sep">76.0</td><td>86.7</td><td class="gain">+10.7</td></tr>
+                        <tr><td>Fruit</td><td>82.0</td><td>94.7</td><td class="gain">+12.7</td><td class="sep">63.3</td><td>65.3</td><td class="gain">+2.0</td></tr>
+                        <tr><td>Pan</td><td>83.3</td><td>94.7</td><td class="gain">+11.3</td><td class="sep">76.0</td><td>100.0</td><td class="gain">+24.0</td></tr>
+                        <tr><td>Push</td><td>42.0</td><td>92.7</td><td class="gain">+50.7</td><td class="sep">63.3</td><td>72.0</td><td class="gain">+8.7</td></tr>
+                        <tr><td>Lift</td><td>73.3</td><td>92.0</td><td class="gain">+18.7</td><td class="sep">72.0</td><td>76.7</td><td class="gain">+4.7</td></tr>
+                        <tr><td>Stack</td><td>24.0</td><td>44.7</td><td class="gain">+20.7</td><td class="sep">2.0</td><td>2.7</td><td class="gain">+0.7</td></tr>
+                        <tr><td>Drill</td><td>39.3</td><td>37.3</td><td class="loss">&minus;2.0</td><td class="sep">22.7</td><td>60.7</td><td class="gain">+38.0</td></tr>
+                        <tr class="ours"><td><b>Mean</b></td><td>66.5</td><td><b>82.9</b></td><td class="gain">+16.4</td><td class="sep">58.2</td><td><b>71.6</b></td><td class="gain">+13.4</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Success rates (%) on the nine Allegro tasks before (Base) and after RL with PACE-GRPO. Each entry uses 150 evaluation episodes (50 scenes &times; 3 evaluation seeds); &Delta;: change in percentage points, computed before rounding. The last row reports average success across the nine tasks.</p>
+        </div>
+
+        <div class="card">
+            <div class="step-tag">Real robot</div>
+            <h3>Trained only in a digital twin, both policies improve on the real UR5</h3>
+            <div class="pair">
+                <figure><img src="resources/figs/ur5_setup.jpg" alt="The UR5 setup"><figcaption>The UR5 setup</figcaption></figure>
+                <figure><img src="resources/figs/real_to_sim.jpg" alt="Matched initial observations in the real world (top) and in the simulation twin (bottom)"><figcaption>Real scene (top) and its simulation twin (bottom): banana placement, cube stacking, fruit arrangement. RL runs in the twin.</figcaption></figure>
+            </div>
+            <div class="table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr><th rowspan="2">Task</th><th colspan="2" class="grp">Cosmos Policy</th><th colspan="2" class="grp sep">&pi;<sub>0.5</sub></th></tr>
+                        <tr><th>Imitation</th><th>+ PACE-GRPO</th><th class="sep">Imitation</th><th>+ PACE-GRPO</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Banana in box</td><td>50.0 <span class="sub">(55.0)</span></td><td>90.0 <span class="sub">(95.0)</span></td><td class="sep">40.0 <span class="sub">(50.0)</span></td><td>80.0 <span class="sub">(85.0)</span></td></tr>
+                        <tr><td>Stack three cubes</td><td>10.0 <span class="sub">(40.0)</span></td><td>30.0 <span class="sub">(72.5)</span></td><td class="sep">10.0 <span class="sub">(17.5)</span></td><td>10.0 <span class="sub">(40.0)</span></td></tr>
+                        <tr><td>Fruits on plates</td><td>20.0 <span class="sub">(43.3)</span></td><td>60.0 <span class="sub">(73.3)</span></td><td class="sep">0.0 <span class="sub">(15.0)</span></td><td>20.0 <span class="sub">(27.5)</span></td></tr>
+                        <tr class="ours"><td>Mean</td><td>26.7 <span class="sub">(46.1)</span></td><td><b>60.0</b> <span class="sub">(80.3)</span></td><td class="sep">16.7 <span class="sub">(27.5)</span></td><td><b>36.7</b> <span class="sub">(50.8)</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="tcap">Full-task success (%), task-completion score in parentheses (partial credit for grasps and placements); 10 real trials per task and policy with varied object poses and distractors; RL is performed entirely in simulation. Cosmos Policy: update 24, selected by mean task-completion score on held-out simulation scenes; &pi;<sub>0.5</sub>: the final update, 40.</p>
+        </div>
+    </div>
+</section>
+
+<section id="bib">
+    <div class="wrap narrow">
+        <h2>BibTeX</h2>
+        <!-- TODO: put the arXiv number in the journal field once it exists -->
+        <pre class="bib"><button class="copy" type="button" onclick="copyBib(this)">Copy</button><code id="bibtex">@article{khan2026pacegrpo,
+  title   = {Rethinking Exploration in Online RL with Diffusion-Based Robot Policies},
+  author  = {Khan, Zeeshan and Lopetegui Gonzalez, Javier Alejandro and Pacaud, Paul and Chen, Shizhe and Schmid, Cordelia},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+    </div>
+</section>
+
+<section id="ack" class="tint">
+    <div class="wrap narrow">
+        <div class="fine">
+            <h4>Acknowledgements</h4>
+            <p>
+                This work was granted access to the HPC resources of IDRIS under the allocations AD011014688R2, AD010618141 and A0211018312 made by GENCI. It was funded in part by the French government under management of Agence Nationale de la Recherche as part of the &ldquo;France 2030&rdquo; program, reference ANR-23-IACL-0008 (PR[AI]RIE-PSAI project), and Paris &Icirc;le-de-France R&eacute;gion in the frame of the DIM AI4IDF. We acknowledge the EuroHPC Joint Undertaking for awarding this project access to the EuroHPC supercomputer LUMI, hosted by CSC (Finland) and the LUMI consortium through a EuroHPC Benchmark Access call. Cordelia Schmid would like to acknowledge the support by the K&ouml;rber European Science Prize.
+            </p>
+            <h4>Copyright</h4>
+            <p>
+                The documents contained in these directories are included by the contributing authors as a means to ensure timely dissemination of scholarly and technical work on a non-commercial basis. Copyright and all rights therein are maintained by the authors or by other copyright holders, notwithstanding that they have offered their works here electronically. It is understood that all persons copying this information will adhere to the terms and constraints invoked by each author's copyright.
+            </p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="wrap">
+        <div class="logos">
+            <img src="resources/inria_logo.png" width="150" alt="Inria">
+            <img src="resources/ens_logo.png" width="150" alt="École normale supérieure">
+        </div>
+    </div>
+</footer>
+
+<script src="resources/rollouts.js"></script>
+<script src="resources/anims.js"></script>
+<script>
+    function copyBib(btn) {
+        var text = document.getElementById('bibtex').innerText;
+        try {
+            navigator.clipboard.writeText(text).then(function () {
+                btn.textContent = 'Copied';
+                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+            });
+        } catch (e) {}
+    }
+    // click a figure to open it full size
+    document.querySelectorAll('.fcard img, .card .fig, .pair img').forEach(function (img) {
+        img.addEventListener('click', function () { window.open(img.src, '_blank'); });
+    });
+</script>
+</body>
+</html>
