@@ -7,9 +7,10 @@
    all its phases in a loop while it is on screen, with a pause between phases, and has a Pause / Play button. */
 (function () {
   'use strict';
-  var HOLD = 1.4;          /* seconds between two phases */
-  var END = 3.2;           /* seconds on the complete figure before the next round */
-  var FADE = 0.25;
+  var SPEED = 2.5;         /* the motion plays this many times faster than in the talk (user, 21 Dec: 'make it 2x 3x fast') */
+  var HOLD = 0.7;          /* seconds between two phases (real time) */
+  var END = 2.5;           /* seconds on the complete figure before the next round (real time) */
+  var FADE = 0.25;         /* real time */
   var PROP = { fade: 'o', draw: 'dash', pop: 'tf', move: 'tf', show: 'vis', count: 'txt', flash: 'fill' };
   function out(p) { return 1 - (1 - p) * (1 - p); }
   function back(p) { var c = 1.7, q = p - 1; return 1 + (c + 1) * q * q * q + c * q * q; }
@@ -110,13 +111,13 @@
     var t0 = null, base = fig.t;
     function step(now) {
       if (t0 === null) t0 = now;
-      var t = base + (now - t0) / 1000, D = fig.dur[fig.k] || 0, last = fig.k >= fig.phases;
-      if (t >= D + (last ? END : HOLD)) { fig.k = last ? 1 : fig.k + 1; t0 = now; base = 0; t = 0; D = fig.dur[fig.k] || 0; last = fig.k >= fig.phases; }
+      var t = base + (now - t0) / 1000 * SPEED, D = fig.dur[fig.k] || 0, last = fig.k >= fig.phases;
+      if (t >= D + (last ? END : HOLD) * SPEED) { fig.k = last ? 1 : fig.k + 1; t0 = now; base = 0; t = 0; D = fig.dur[fig.k] || 0; last = fig.k >= fig.phases; }
       fig.t = t;
       frame(fig, fig.k, t);
       var o = 1;                                   /* soft cut between two rounds */
-      if (last && t > D + END - FADE) o = Math.max(0, (D + END - t) / FADE);
-      else if (fig.k === 1 && t < FADE) o = t / FADE;
+      if (last && t > D + (END - FADE) * SPEED) o = Math.max(0, (D + END * SPEED - t) / (FADE * SPEED));
+      else if (fig.k === 1 && t < FADE * SPEED) o = t / (FADE * SPEED);
       fig.svg.style.opacity = o < 1 ? o.toFixed(3) : '';
       fig.raf = requestAnimationFrame(step);
     }
