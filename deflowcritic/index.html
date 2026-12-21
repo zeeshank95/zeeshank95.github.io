@@ -185,6 +185,8 @@
             line-height: 1.45;
         }
 
+        section .stats { margin: 0 0 22px; }
+
         /* ---------- sections ---------- */
         section { padding: 48px 0; }
         section + section { border-top: 1px solid var(--line); }
@@ -475,8 +477,9 @@
         .xp-film .lab { display: block; font-size: 11.5px; color: var(--ink-2); font-weight: 600; margin-top: 4px; line-height: 1.2; }
         .xp-film .nz { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; }
         .vchip { display: inline-block; font: 700 12.5px "Inter", sans-serif; color: #fff; border-radius: 5px; padding: 1px 6px; margin-top: 3px; font-variant-numeric: tabular-nums; }
-        .xp-opts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; }
-        .xp-opts label { font-size: 13.5px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+        .xp-opts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 16px; }
+        .xp-opts label { font-size: 15.5px; font-weight: 500; color: var(--ink); display: inline-flex; gap: 9px; align-items: center; cursor: pointer; }
+        .xp-opts input { width: 18px; height: 18px; margin: 0; cursor: pointer; flex: none; }
         .xp-note { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
 
         /* results: text + plot */
@@ -577,25 +580,43 @@
                 BibTeX
             </a>
         </div>
-
-        <div class="stats">
-            <div class="stat">
-                <div class="head">Generator-native latent critic</div>
-                <div class="txt">The generator's own MM-DiT scores noisy latents. No decoding, no OOD external judge.</div>
-            </div>
-            <div class="stat">
-                <div class="head">Dense rewards on noisy latents</div>
-                <div class="txt">A reward at every denoising step, not only for the final image.</div>
-            </div>
-            <div class="stat">
-                <div class="head">Efficient Reinforcement Learning</div>
-                <div class="txt">10&times; faster than Flow-GRPO.</div>
-            </div>
-        </div>
     </div>
 </header>
 
-<section id="motivation">
+<section id="explorer">
+    <div class="wrap">
+        <h2>Dense Latent Rewards at Every Denoising Step</h2>
+        <p class="lead">Real SD3.5-M rollouts, sampled with the SDE sampler that RL uses. Pick an example and press play. The image shows where each step is heading, and the curve is DeFlowCritic&rsquo;s reward for that step&rsquo;s noisy latent.</p>
+        <div class="card xp" id="xp">
+            <div id="xp-examples"></div>
+            <div class="xp-opts">
+                <label><input type="checkbox" id="xp-noisy"> show noisy latents</label>
+                <label><input type="checkbox" id="xp-sparse"> compare with a sparse reward (the final score, copied to every step)</label>
+            </div>
+            <div class="xp-main">
+                <div class="xp-view">
+                    <canvas id="xp-img" width="384" height="384"></canvas>
+                    <span class="xp-stepno" id="xp-stepno"></span>
+                    <span class="xp-badge" id="xp-badge"></span>
+                </div>
+                <div class="xp-side">
+                    <p class="xp-prompt" id="xp-prompt"></p>
+                    <svg class="xp-chart" id="xp-chart" viewBox="0 0 520 270" role="img" aria-label="DeFlowCritic's reward at each denoising step of this rollout"></svg>
+                    <p class="xp-desc" id="xp-desc"></p>
+                </div>
+            </div>
+            <div class="xp-ctrl">
+                <button type="button" class="xp-play" id="xp-play" aria-label="Play"></button>
+                <input type="range" class="xp-range" id="xp-range" min="0" max="8" step="1" value="0" aria-label="Denoising step">
+                <div class="xp-steplab" id="xp-steplab"></div>
+            </div>
+            <div class="xp-film" id="xp-film"></div>
+            <p class="xp-note">We use the critic to reward noisy latents. By default we show clean images: each step&rsquo;s latent is rolled out to the end with the ODE and decoded. The percentage under each step is the noise level of the latent at that step. Steps 1&ndash;8 of 10 and the final image are shown.</p>
+        </div>
+    </div>
+</section>
+
+<section id="motivation" class="tint">
     <div class="wrap">
         <h2>Motivation</h2>
 
@@ -616,9 +637,24 @@
     </div>
 </section>
 
-<section id="critic" class="tint">
+<section id="critic">
     <div class="wrap">
         <h2>DeFlowCritic</h2>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="head">Generator-native latent critic</div>
+                <div class="txt">The generator's own MM-DiT scores noisy latents. No decoding, no OOD external judge.</div>
+            </div>
+            <div class="stat">
+                <div class="head">Dense rewards on noisy latents</div>
+                <div class="txt">A reward at every denoising step, not only for the final image.</div>
+            </div>
+            <div class="stat">
+                <div class="head">Efficient Reinforcement Learning</div>
+                <div class="txt">10&times; faster than Flow-GRPO.</div>
+            </div>
+        </div>
 
         <div class="card">
             <div class="step-tag">The critic</div>
@@ -632,39 +668,6 @@
             <h3>Graded wrong prompts</h3>
             <img class="fig" src="resources/figs/method_dataset.webp" alt="A reference image with its prompt (1.00) and graded wrong prompts (relation 0.50, scene 0.50, one object 0.25, both objects 0.00); 5,007 images and 30,316 graded negatives across attribute binding, position, color and counting">
             <p>Each reference image comes with its prompt (1.00) and wrong prompts graded by how much they change.</p>
-        </div>
-    </div>
-</section>
-
-<section id="explorer">
-    <div class="wrap">
-        <h2>Explore Real Rollouts</h2>
-        <p class="lead">Real SD3.5-M rollouts, sampled with the SDE sampler that GRPO uses. Pick an example and press play. The image shows where each step is heading, and the curve is DeFlowCritic&rsquo;s reward for that step&rsquo;s noisy latent.</p>
-        <div class="card xp" id="xp">
-            <div id="xp-examples"></div>
-            <div class="xp-main">
-                <div class="xp-view">
-                    <canvas id="xp-img" width="384" height="384"></canvas>
-                    <span class="xp-stepno" id="xp-stepno"></span>
-                    <span class="xp-badge" id="xp-badge"></span>
-                </div>
-                <div class="xp-side">
-                    <p class="xp-prompt" id="xp-prompt"></p>
-                    <svg class="xp-chart" id="xp-chart" viewBox="0 0 520 270" role="img" aria-label="DeFlowCritic's reward at each denoising step of this rollout"></svg>
-                    <p class="xp-desc" id="xp-desc"></p>
-                </div>
-            </div>
-            <div class="xp-ctrl">
-                <button type="button" class="xp-play" id="xp-play" aria-label="Play"></button>
-                <input type="range" class="xp-range" id="xp-range" min="0" max="8" step="1" value="0" aria-label="Denoising step">
-                <div class="xp-steplab" id="xp-steplab"></div>
-            </div>
-            <div class="xp-film" id="xp-film"></div>
-            <div class="xp-opts">
-                <label><input type="checkbox" id="xp-noisy"> show noisy latents</label>
-                <label><input type="checkbox" id="xp-sparse"> compare with a sparse reward (the final score, copied to every step)</label>
-            </div>
-            <p class="xp-note">We use the critic to reward noisy latents. By default we show clean images: each step&rsquo;s latent is rolled out to the end with the ODE and decoded. The percentage under each step is the noise level of the latent at that step. Steps 1&ndash;8 of 10 and the final image are shown.</p>
         </div>
     </div>
 </section>
