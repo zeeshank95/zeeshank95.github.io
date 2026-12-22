@@ -73,7 +73,7 @@ function canvas(s) { var c = document.createElement('canvas'); c.width = c.heigh
     }
     var start = function (k) { return k <= E ? T0 + k * TE : T1 + (k - E) * TL; };
     function at(t) { if (t < T0) return 0; if (t < T1) return Math.floor((t - T0) / TE); return Math.min(N, E + Math.floor((t - T1) / TL)); }
-    var SAY = [['Compose', 'the objects into a rough 2.5D prior'], ['Add noise.', 'Denoising starts from here'], null, ['Later steps:', 'normal denoising makes it a natural image'], null];
+    var SAY = [['Compose', 'the objects into a rough 2.5D prior'], ['Add noise.', 'Denoising starts from here'], null, ['Later steps:', 'standard denoising makes it a natural image'], null];
     var EARLY = { '11': ['Early steps:', 'OPR puts the objects back, SCD gives each object its own prompt'], '10': ['Early steps:', 'OPR puts the objects back, but every object reads the whole prompt'], '01': ['Early steps:', 'nothing holds the objects in place'], '00': ['Early steps:', 'nothing holds the objects, and every object reads the whole prompt'] };
     var shown = '';
     function say(q, cls) { var h = '<b>' + q[0] + '</b> ' + q[1]; if (h === shown) return; shown = h; var e = $('#g-say'); e.innerHTML = h; e.className = 'gen-say ' + (cls || ''); }
@@ -129,18 +129,30 @@ function canvas(s) { var c = document.createElement('canvas'); c.width = c.heigh
     window.GEN = { st: st, render: render, set: set, T: { T0: T0, T1: T1, T2: T2, TE: TE } };
 })();
 
-/* ------------------------------------------------------------------ 2. what a 2D box does not say */
+/* ------------------------------------------------------------------ 2. one chicken, two boxes: problem, prior and image follow the choice */
 (function () {
-    var a = $('#lookbox'); if (a) {
-        var im = $$('.dg', a), th = $$('.picks button', a), n = 0, tm = 0; var go = function (i) { n = i; im.forEach(function (e, j) { e.classList.toggle('on', j === i); }); th.forEach(function (e, j) { e.classList.toggle('on', j === i); }); };
-        th.forEach(function (b, i) { b.onclick = function () { clearInterval(tm); tm = -1; go(i); }; }); go(0);
-        onView(a, function () { if (!STILL && tm === 0) tm = setInterval(function () { go((n + 1) % im.length); }, 1000); }, function () { if (tm > 0) { clearInterval(tm); tm = 0; } });
+    var root = $('#problem'), mine = $('#mine'); if (!root || !mine) return;
+    var P = D.pick, pc = function (v) { return v / 10.24 + '%'; }, k = 1, near = 0, below = 0, touched = false, tm = 0, show = fader($('.fade', mine));
+    function file(q, front) { return 'pick/' + q[5] + (front ? '_front' : '_behind'); }
+    function place(e, b, height) { e.style.left = pc(b[0]); e.style.top = pc(b[1]); e.style.width = pc(b[2]); if (height) e.style.height = pc(b[3]); }
+    $$('.b0', root).forEach(function (e) { place(e, P.box, 1); }); $$('.b1', root).forEach(function (e) { place(e, P.clock, 1); }); $$('.hour', root).forEach(function (e) { place(e, P.clock); });
+    $$('.hens', root).forEach(function (h) { P.hens.forEach(function (q, i) { var m = new Image(); m.src = W + 'pick/' + q[5] + '.webp'; m.alt = i === k ? q[4] : ''; place(m, q); h.appendChild(m); }); });
+    function set() {
+        $$('.hens', root).forEach(function (h) { [].forEach.call(h.children, function (e, i) { e.classList.toggle('on', i === k); }); });
+        $$('.picks button', root).forEach(function (e) { var on = +e.dataset.k === k; e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); });
+        $('#orderbox').classList.toggle('front', !!near); mine.classList.toggle('front', !!below);
+        $$('#orderbox .seg button').forEach(function (e, i) { e.setAttribute('aria-pressed', i === near); }); $$('.mybar .seg button', root).forEach(function (e, i) { e.setAttribute('aria-pressed', i === below); });
+        var n = P.hens[k][4], w = below ? 'in front' : 'behind'; $('.note', mine).textContent = n + ', ' + (below ? 'chicken in front' : 'clock in front'); $('.fade', mine).parentNode.querySelector('.verdict').textContent = 'our ' + n + ', ' + w;
+        show(file(P.hens[k], below), 'ComposeAnything: a ' + n + ' ' + w);
     }
-    var b = $('#orderbox'); if (b) {
-        var t2 = 0, bs = $$('.seg button', b), f = 0; var set = function (i) { f = i; b.classList.toggle('flip', !!i); bs.forEach(function (e, j) { e.setAttribute('aria-pressed', i === j); }); };
-        bs.forEach(function (e, i) { e.onclick = function () { clearInterval(t2); t2 = -1; set(i); }; }); set(0);
-        onView(b, function () { if (!STILL && t2 === 0) t2 = setInterval(function () { set(1 - f); }, 1900); }, function () { if (t2 > 0) { clearInterval(t2); t2 = 0; } });
-    }
+    function mineNow() { touched = true; clearInterval(tm); tm = 0; }
+    $$('.picks button', root).forEach(function (e) { e.onclick = function () { mineNow(); k = +e.dataset.k; set(); }; });
+    $$('.seg', root).forEach(function (g) { $$('button', g).forEach(function (e, i) { e.onclick = function () { mineNow(); near = below = i; set(); }; }); });
+    // until someone picks: show the other depth order in the card, then the next chicken everywhere
+    function step() { if (near) { near = 0; k = (k + 1) % P.hens.length; } else near = 1; set(); }
+    set();
+    onView(root, function () { P.hens.forEach(function (q) { img(file(q, 0)); img(file(q, 1)); }); if (!STILL && !touched && !tm) tm = setInterval(step, 1500); }, function () { clearInterval(tm); tm = 0; }, .1);
+    window.HENS = { get: function () { return [k, near, below, touched]; } };
 })();
 
 /* ------------------------------------------------------------------ 3. build the prior */
