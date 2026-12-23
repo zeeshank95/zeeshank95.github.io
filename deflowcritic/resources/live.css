@@ -1,0 +1,42 @@
+/* live figures of the DeFlowCritic page */
+.live { margin: 18px 0 20px; }
+.live.mid { max-width: 720px; margin-left: auto; margin-right: auto; }
+.lv-stage > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lv-stage text { font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.lv-stage .mt { font-family: "Times New Roman", Times, "Nimbus Roman", serif; font-style: italic; }
+.lv-stage .dr { fill: none; stroke-linecap: butt; stroke-linejoin: round; stroke-dasharray: 1 1; }
+.lv-stage image.nz { image-rendering: pixelated; }
+.tl:hover .nz { opacity: 0 !important; transition: opacity 0.25s; }
+.live .lv-say { margin: 12px 0 0; min-height: 1.6em; text-align: center; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.lv-say b { color: var(--ink); }
+.lv-ctrl { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.lv-ctrl input { flex: 1; min-width: 0; accent-color: var(--accent); height: 18px; margin: 0; cursor: pointer; }
+.lv-play {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; display: flex; align-items: center; justify-content: center;
+}
+.lv-play svg { width: 15px; height: 15px; fill: currentColor; }
+.lv-play:focus-visible, .lv-hit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* GRPO: the five steps follow the scene */
+#grpo .grpo-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0 6px; }
+#grpo .grpo-steps li { margin: 0; font-size: 14.5px; line-height: 1.35; gap: 9px; align-items: flex-start; padding: 9px 10px; border-radius: 10px; cursor: pointer; transition: opacity 0.25s, background-color 0.25s; }
+#grpo .grpo-steps li:hover { background: #f2f4f7; }
+#grpo .grpo-steps li.off { opacity: 0.42; }
+#grpo .grpo-steps li.off:hover { opacity: 0.85; }
+#grpo .grpo-steps li.cur { background: var(--tag); }
+
+/* plots */
+.lv-tip {
+    position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity 0.12s; background: var(--ink); color: #fff; border-radius: 8px; padding: 7px 11px;
+    font: 400 13px/1.5 "Inter", sans-serif; box-shadow: 0 4px 14px rgba(16, 24, 40, 0.22);
+}
+.lv-tip.on { opacity: 1; }
+.lv-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.rcard .live { margin: 0; }
+
+@media (max-width: 860px) {
+    .rcard .live { width: 100%; max-width: 480px; margin: 6px auto 0; }
+    #grpo .grpo-steps { grid-template-columns: 1fr; gap: 0; }
+    #grpo .grpo-steps li { padding: 5px 8px; align-items: center; }
+}

@@ -540,6 +540,7 @@
             .ba figcaption { font-size: 12.5px; }
         }
     </style>
+    <link rel="stylesheet" href="resources/live.css?v=4ee586de">
 </head>
 
 <body>
@@ -624,15 +625,17 @@
             <div class="step-tag">The problem</div>
             <h3>Sparse terminal reward</h3>
             <p>Flow-GRPO adds noise at every step to explore, then scores only the final image and copies that score back to every step. Here the final image has four birds, so every step gets 1.0, even steps 1 and 2, which were heading for two birds.</p>
-            <img class="fig narrowfig" src="resources/figs/motivation_sparse.webp" alt="Top: flow matching follows one fixed ODE path from noise to an image with two birds. Bottom: Flow-GRPO adds noise at each step (SDE); the final image has four birds and its image-space reward of 1.0 is copied back to every step, including steps 1 and 2, which were wrong.">
+            <div class="live mid" id="lv-sparse" data-alt="Top: flow matching follows one fixed ODE path from noise to an image with two birds. Bottom: Flow-GRPO adds noise at each step (SDE); the final image has four birds and its image-space reward of 1.0 is copied back to every step, including steps 1 and 2, which were wrong."></div>
+            <noscript><img class="fig narrowfig" src="resources/figs/motivation_sparse.webp" alt="Top: flow matching follows one fixed ODE path from noise to an image with two birds. Bottom: Flow-GRPO adds noise at each step (SDE); the final image has four birds and its image-space reward of 1.0 is copied back to every step, including steps 1 and 2, which were wrong."></noscript>
         </div>
 
         <div class="card">
             <div class="step-tag">Our idea</div>
             <h3>Dense intermediate rewards</h3>
             <p>DeFlowCritic gives every step its own reward. It reads the noisy latent, without decoding an image, and scores how well it matches the prompt. On the same rollout, the two wrong steps get a low reward (0.40) and the correct steps a high reward (0.75 and 0.78).</p>
-            <img class="fig narrowfig" src="resources/figs/motivation_dense.webp" alt="The same SDE rollout, with DeFlowCritic scoring each noisy latent: 0.40 and 0.40 for the two wrong steps, 0.75 and 0.78 for the correct step and the final image.">
-            <p class="tcap">Both figures show one real SD3.5-M rollout. Each preview is the image that step is heading to, with noise added for display.</p>
+            <div class="live mid" id="lv-dense" data-alt="The same SDE rollout, with DeFlowCritic scoring each noisy latent: 0.40 and 0.40 for the two wrong steps, 0.75 and 0.78 for the correct step and the final image."></div>
+            <noscript><img class="fig narrowfig" src="resources/figs/motivation_dense.webp" alt="The same SDE rollout, with DeFlowCritic scoring each noisy latent: 0.40 and 0.40 for the two wrong steps, 0.75 and 0.78 for the correct step and the final image."></noscript>
+            <p class="tcap">Both figures show one real SD3.5-M rollout. Each preview is the image that step is heading to, with noise added for display. Hover over a picture to remove the noise.</p>
         </div>
     </div>
 </section>
@@ -659,7 +662,8 @@
         <div class="card">
             <div class="step-tag">The critic</div>
             <h3>Train DeFlowCritic</h3>
-            <img class="fig" src="resources/figs/method_critic.webp" alt="The critic: the generator with LoRA and 16 learnable query tokens reads a noisy latent and a prompt, and outputs a score; trained with calibration, ranking and flow-matching losses on graded prompts">
+            <div class="live" id="lv-critic" data-alt="The critic: the generator with LoRA and 16 learnable query tokens reads a noisy latent and a prompt, and outputs a score; trained with calibration, ranking and flow-matching losses on graded prompts"></div>
+            <noscript><img class="fig" src="resources/figs/method_critic.webp" alt="The critic: the generator with LoRA and 16 learnable query tokens reads a noisy latent and a prompt, and outputs a score; trained with calibration, ranking and flow-matching losses on graded prompts"></noscript>
             <p>We turn the pretrained flow-matching generator into a critic. The generator already works on noisy latents at every step, so nothing has to be decoded. Frozen SD3.5-M with small LoRA adapters and query tokens learns to score a noisy latent against the right prompt and graded wrong ones.</p>
         </div>
 
@@ -678,16 +682,15 @@
         <div class="card">
             <div class="step-tag">Policy training</div>
             <h3>GRPO with dense rewards</h3>
-            <div class="grpo-row">
-                <img class="fig" style="margin: 0;" src="resources/figs/method_grpo.webp" alt="GRPO with dense latent rewards: G SDE rollouts from the policy, early latents moved to t* by ODE, each scored by the frozen DeFlowCritic, group-normalized per step, Flow-GRPO loss summed over credited steps">
-                <ol class="grpo-steps">
-                    <li><span>Sample <i>G</i> SDE rollouts per prompt.</span></li>
-                    <li><span>Denoise early latents to <i>t</i>* by ODE.</span></li>
-                    <li><span>Score noisy latents with the frozen critic.</span></li>
-                    <li><span>Group-normalize rewards per step.</span></li>
-                    <li><span>Update the policy with Flow-GRPO.</span></li>
-                </ol>
-            </div>
+            <ol class="grpo-steps">
+                <li><span>Sample <i>G</i> SDE rollouts per prompt.</span></li>
+                <li><span>Denoise early latents to <i>t</i>* by ODE.</span></li>
+                <li><span>Score noisy latents with the frozen critic.</span></li>
+                <li><span>Group-normalize rewards per step.</span></li>
+                <li><span>Update the policy with Flow-GRPO.</span></li>
+            </ol>
+            <div class="live" id="lv-grpo" data-alt="GRPO with dense latent rewards: G SDE rollouts from the policy, early latents moved to t* by ODE, each scored by the frozen DeFlowCritic, group-normalized per step, Flow-GRPO loss summed over credited steps"></div>
+            <noscript><img class="fig" style="margin: 0;" src="resources/figs/method_grpo.webp" alt="GRPO with dense latent rewards: G SDE rollouts from the policy, early latents moved to t* by ODE, each scored by the frozen DeFlowCritic, group-normalized per step, Flow-GRPO loss summed over credited steps"></noscript>
             <p style="margin-top: 18px;">The frozen critic rewards every denoising step; early steps are scored after a short ODE rollout.</p>
         </div>
     </div>
@@ -774,7 +777,7 @@
             <h3>Latent flow-matching critic beats VLMs on noisy images</h3>
             <p>To reward intermediate steps, the critic has to judge images that are still noisy. A VLM such as Qwen-3-VL only sees pixels, so the noisy latent must first be decoded into a noisy image. Zero-shot, its ranking accuracy falls from 58% to 5% as noise grows; even fine-tuned on the same data, it drops to 67%. DeFlowCritic scores the latent directly with the generator's own features, which were pretrained on the same noisy latents that RL visits, and stays above 91% at every noise level.</p>
             </div>
-            <img class="rplot" src="resources/figs/res_a_critic_vs_vlm.png" alt="Ranking accuracy vs timestep: DeFlowCritic 97.1, 96.7, 95.8, 91.0; Qwen-3-VL fine-tuned 92.2 to 67.2; Qwen-3-VL zero-shot 58.4 to 5.2">
+            <div><div class="live" id="lv-plot-a" data-alt="Ranking accuracy vs timestep: DeFlowCritic 97.1, 96.7, 95.8, 91.0; Qwen-3-VL fine-tuned 92.2 to 67.2; Qwen-3-VL zero-shot 58.4 to 5.2"></div><noscript><img class="rplot" src="resources/figs/res_a_critic_vs_vlm.png" alt="Ranking accuracy vs timestep: DeFlowCritic 97.1, 96.7, 95.8, 91.0; Qwen-3-VL fine-tuned 92.2 to 67.2; Qwen-3-VL zero-shot 58.4 to 5.2"></noscript></div>
         </div>
 
         <div class="card rcard">
@@ -783,7 +786,7 @@
             <h3>Comparable composition, higher quality, 10&times; faster</h3>
             <p>GRPO on SD3.5-M. Composition close to Flow-GRPO, the best HPSv3 on both benchmarks, at a tenth of the training time. (Trained on GenEval-1 prompts, so GenEval2 and T2I-CompBench++ are out-of-domain.)</p>
             </div>
-            <img class="rplot" src="resources/figs/res_d_vs_image_space.png" alt="T2I-CompBench++ vs HPSv3 on SD3.5-M, bubble area = training compute: Flow-GRPO 59.44 / 9.26 at 1x compute; fast Flow-GRPO 58.64 / 5.71 at 0.1x; ours 59.37 / 10.34 at 0.1x">
+            <div><div class="live" id="lv-plot-d" data-alt="T2I-CompBench++ vs HPSv3 on SD3.5-M, bubble area = training compute: Flow-GRPO 59.44 / 9.26 at 1x compute; fast Flow-GRPO 58.64 / 5.71 at 0.1x; ours 59.37 / 10.34 at 0.1x"></div><noscript><img class="rplot" src="resources/figs/res_d_vs_image_space.png" alt="T2I-CompBench++ vs HPSv3 on SD3.5-M, bubble area = training compute: Flow-GRPO 59.44 / 9.26 at 1x compute; fast Flow-GRPO 58.64 / 5.71 at 0.1x; ours 59.37 / 10.34 at 0.1x"></noscript></div>
         </div>
 
         <div class="card rcard">
@@ -792,7 +795,7 @@
             <h3>Stronger than preference-trained latent rewards</h3>
             <p>Other latent reward models learn from huge sets of human preference pairs: 0.58M for SLRM and 0.8M for DINA-LRM. DeFlowCritic is trained on only 5K reference images, about a hundred times fewer examples, yet the policy it trains is about 22 points higher on GenEval-1 composition, with image quality close to theirs.</p>
             </div>
-            <img class="rplot" src="resources/figs/res_b_vs_preference.png" alt="GenEval-1 vs HPSv3 on SD3.5-M, bubble area = reward-model data: SLRM 68.93 / 9.89 (0.58M pairs), DINA-LRM 68.15 / 9.69 (0.8M pairs), ours 90.65 / 9.62 (5K images)">
+            <div><div class="live" id="lv-plot-b" data-alt="GenEval-1 vs HPSv3 on SD3.5-M, bubble area = reward-model data: SLRM 68.93 / 9.89 (0.58M pairs), DINA-LRM 68.15 / 9.69 (0.8M pairs), ours 90.65 / 9.62 (5K images)"></div><noscript><img class="rplot" src="resources/figs/res_b_vs_preference.png" alt="GenEval-1 vs HPSv3 on SD3.5-M, bubble area = reward-model data: SLRM 68.93 / 9.89 (0.58M pairs), DINA-LRM 68.15 / 9.69 (0.8M pairs), ours 90.65 / 9.62 (5K images)"></noscript></div>
         </div>
 
         <div class="card rcard">
@@ -801,7 +804,7 @@
             <h3>Transfers to larger policies and to the unseen GenEval2</h3>
             <p>The same recipe trains larger policies. SD3.5-L reuses the SD3.5-M critic, since the two share a VAE; FLUX.1-dev gets its own critic, trained on the same data with the same recipe. GenEval2 is unseen by both the critic and the policy, and both models improve in composition and in image quality.</p>
             </div>
-            <img class="rplot" src="resources/figs/res_c_generalization.png" alt="GenEval2 and HPSv3 before and after DeFlowCritic GRPO: SD3.5-L 19.14 to 25.83 and 3.93 to 8.29; FLUX.1-dev 21.40 to 28.49 and 7.89 to 9.02">
+            <div><div class="live" id="lv-plot-c" data-alt="GenEval2 and HPSv3 before and after DeFlowCritic GRPO: SD3.5-L 19.14 to 25.83 and 3.93 to 8.29; FLUX.1-dev 21.40 to 28.49 and 7.89 to 9.02"></div><noscript><img class="rplot" src="resources/figs/res_c_generalization.png" alt="GenEval2 and HPSv3 before and after DeFlowCritic GRPO: SD3.5-L 19.14 to 25.83 and 3.93 to 8.29; FLUX.1-dev 21.40 to 28.49 and 7.89 to 9.02"></noscript></div>
         </div>
 
         <div class="card">
@@ -1037,5 +1040,6 @@ document.querySelectorAll('.ba-box').forEach(function (box) {
     inp.addEventListener('input', function () { set(+inp.value); });
 });
 </script>
+<script src="resources/live.js?v=bd9ed561"></script>
 </body>
 </html>
