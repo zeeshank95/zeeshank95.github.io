@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.ico" type="image/x-icon"/>
+    <meta name="theme-color" content="#fdfcff">
+    <meta name="description" content="FlowMentor: A Generative Critic for RL and On-Policy Distillation in Text-to-Image Generation">
+    <meta property="og:title" content="FlowMentor: A Generative Critic for RL and On-Policy Distillation in Text-to-Image Generation">
+    <meta property="og:description" content="Unifying RL and OPD with a single latent generative critic improves both composition and quality, achieving state-of-the-art results.">
+    <meta property="og:image" content="https://zeeshank95.github.io/flowmentor/resources/og_card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://zeeshank95.github.io/flowmentor/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://zeeshank95.github.io/flowmentor/resources/og_card.jpg">
+    <title>FlowMentor: A Generative Critic for RL and On-Policy Distillation in Text-to-Image Generation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="resources/race.css">
+    <link rel="stylesheet" href="resources/mentor.css">
+    <link rel="stylesheet" href="resources/sections.css">
+    <link rel="stylesheet" href="resources/inside.css">
+    <link rel="stylesheet" href="resources/teaser.css">
+    <link rel="stylesheet" href="resources/train.css">
+    <link rel="stylesheet" href="resources/results.css">
+    <link rel="stylesheet" href="resources/signals.css">
+    <style>
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; background: var(--base); color: var(--ink); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+        a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+        .wrap { max-width: 1280px; margin: 0 auto; padding-inline: 20px; }
+        .hero { text-align: center; padding-block: 32px 26px; }
+        .wordmark { font-size: clamp(42px, 5.4vw, 62px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; margin: 0; }
+        .title { font-size: clamp(19px, 2vw, 25px); font-weight: 500; line-height: 1.3; margin: 9px auto 0; max-width: 60em; color: var(--ink-2); text-wrap: balance; }
+        .authors { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 30px; font-size: 18px; font-weight: 500; margin-top: 13px; }
+        .affiliation { color: var(--muted); font-size: 15px; margin-top: 2px; }
+        section { padding-block: 22px 60px; }
+        h2 { font-size: clamp(27px, 3.4vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; margin: 0 0 10px; text-align: center; text-wrap: balance; }
+        .lead { max-width: 44em; margin: 0 auto 24px; text-align: center; color: var(--ink-2); text-wrap: pretty; }
+    </style>
+    <link rel="stylesheet" href="resources/theme.css">
+    <script>try { if (localStorage.getItem('fm-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+</head>
+<body>
+<header class="hero">
+    <button class="mode" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Light / dark"><i></i><svg class="s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><svg class="m" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
+    <div class="wrap">
+        <h1 class="wordmark">FlowMentor</h1>
+        <div class="title">A Generative Critic for RL and On-Policy Distillation in Text-to-Image Generation</div>
+        <div class="authors">
+            <a href="https://zeeshank95.github.io" target="_blank">Zeeshan Khan</a>
+            <a href="https://www.linkedin.com/in/xin-yu-6371a627/" target="_blank">Xin Yu</a>
+            <a href="https://cshizhe.github.io/" target="_blank">Shizhe Chen</a>
+            <a href="https://cordeliaschmid.github.io/" target="_blank">Cordelia Schmid</a>
+        </div>
+        <div class="affiliation">Inria, École normale supérieure, CNRS, PSL Research University</div>
+        <div class="links"><span class="pill off">Paper <em>arXiv soon</em></span><a class="pill off" href="https://github.com/zeeshank95/FlowMentor" target="_blank">Code <em>soon</em></a><a class="pill" href="#bibtex">BibTeX</a></div>
+        <p class="first">Builds on our NeurIPS 2026 paper: <a href="https://zeeshank95.github.io/deflowcritic/">DeFlowCritic &rarr;</a></p>
+        <p class="big">Unifying <b class="r">RL</b> and <b class="b">OPD</b> with a single <b class="v">latent generative critic</b> improves both composition and quality, achieving state-of-the-art results</p>
+    </div>
+    <div class="wrap">
+        <div class="te" id="teaser">
+            <div class="te-grid"><div class="te-top"><div class="te-thumbs" role="group" aria-label="Choose a prompt"></div><p class="te-prompt"></p></div></div>
+            <div class="te-two">
+                <figure class="te-plot"><figcaption>Composition, image quality and training cost</figcaption><svg role="img" aria-label="GenEval-2 composition against image quality. FlowMentor reaches 32.4 and 9.65 with 98 GPU-hours; DiffusionNFT 27.8 and 8.51 with 1,050; Flow-GRPO 23.4 and 7.13 with 1,100; Flow-OPD 23.1 and 8.69 with 4,600."></svg><p class="te-n">All methods train SD3.5-M on GenEval&#8209;1-style prompts and are tested on the harder GenEval&#8209;2.</p></figure>
+                <figure><figcaption>GenEval-2 score of text-to-image models</figcaption><div class="rk"></div><p class="te-n">Here, FlowMentor is trained on GenEval&#8209;2-style prompts. <span class="te-gain">Purple number: gain over FLUX.1&#8209;dev.</span></p></figure>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section>
+    <div class="wrap">
+        <h2>Mentor: A Latent Generative Critic</h2>
+        <p class="mi">The <b class="v">Mentor</b> is one model that judges and generates: a pretrained text-to-image generator with a small critic.</p>
+        <div class="mi-two">
+            <p class="d"><b>Discriminative learning</b> turns the generator into a <em>critic</em> that judges how well a noisy latent matches the prompt. This alone already improves <em>compositional generation</em>.</p>
+            <p class="f"><b>Flow matching</b> then improves <em>image quality</em>. The Mentor becomes a <em>strong teacher</em> that provides high-quality denoising targets.</p>
+        </div>
+        <div class="fm" id="train" data-k="0">
+            <div class="tr-tabs" role="tablist"><button type="button" class="tr-tab" role="tab" data-k="0"><b>Pretrained generator</b>SD3.5-M</button><button type="button" class="tr-tab" role="tab" data-k="1"><b>+ Discriminative learning</b>improves composition</button><button type="button" class="tr-tab" role="tab" data-k="2"><b>+ Flow matching</b>improves image quality</button></div>
+            <p class="tr-say" aria-live="polite"></p>
+            <div class="tr-grid">
+                <div class="tr-net"><svg role="img" aria-label="The Mentor: prompts and a noisy latent enter a pretrained flow-matching transformer with LoRA adapters. Critic tokens lead to the critic head, image tokens to the generation head."></svg></div>
+                <div class="tr-imgs"></div>
+                <div class="tr-nums"></div>
+            </div>
+            <p class="mt-note">Images and scores: each model used as a generator on GenEval&#8209;1 prompts. Vertical ticks in the diagram are the training targets, bars are the Mentor&rsquo;s real scores.</p>
+        </div>
+        <h3>Judging and generating from the same noisy latent</h3>
+        <p class="lead">Given a prompt and a noisy latent, the Mentor finds each object even when the image is hidden in noise. Its <b class="r">critic head</b> scores how well the latent matches the prompt: this is the reward for RL. Its <b class="b">generation head</b> predicts the clean image: this is the target for OPD.</p>
+        <div class="fm" id="inside">
+            <div class="in-top"><div class="fm-thumbs" role="group" aria-label="Choose an image"></div><p class="in-tip">Point at a word, or change the noise</p></div>
+            <p class="in-prompt"></p>
+            <div class="in-grid">
+                <div class="in-z"><p class="fm-h">Noisy latent</p><p class="fm-sub">The input, together with the prompt</p><canvas role="img" aria-label="Noisy latent"></canvas><div class="in-under"><div class="mt-noise"><span>less noise</span><span>more noise</span></div><input class="fm-range" type="range" min="0" step="1" aria-label="Noise level"></div></div>
+                <div class="in-b"><p class="fm-h">Attention</p><p class="fm-sub"></p><canvas role="img" aria-label="The image, lit where the attention of the chosen word is high"></canvas><p class="in-under fm-sub">Drawn on the clean image. The Mentor sees only the noisy latent.</p></div>
+                <div class="in-x"><p class="fm-h">Generation head</p><p class="fm-sub">High-quality denoising target</p><canvas role="img" aria-label="The clean image that the generation head predicts from the noisy latent"></canvas><p class="in-under fm-sub">The clean image, predicted from this latent. This is the target for OPD.</p></div>
+            </div>
+            <div class="in-card"><div class="in-head"><p class="fm-h">Critic head</p><p class="fm-sub">How well does the latent match the prompt? One wrong word lowers the score. This score is the reward for RL.</p></div><div class="in-rows"></div></div>
+            <p class="mt-note">All attention maps, scores and targets are real outputs of the Mentor, on GenEval&#8209;2 prompts never seen in training.</p>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="wrap">
+        <h2>FlowMentor: Joint RL and On-Policy Distillation</h2>
+        <p class="lead">The Mentor is now frozen and trains a separate generator, the policy, on the policy&rsquo;s own trajectories. RL uses the critic&rsquo;s dense rewards to improve composition. OPD uses the Mentor&rsquo;s denoising targets to improve image quality.</p>
+        <div class="fm" id="signals" data-scene="rl">
+            <div class="sg-tabs" role="tablist"><button type="button" class="sg-tab" role="tab" data-s="rl" aria-selected="true"><b>Reinforcement learning (RL)</b>Dense rewards from the critic head</button><button type="button" class="sg-tab" role="tab" data-s="opd" aria-selected="false"><b>On-policy distillation (OPD)</b>Denoising targets from the generation head</button></div>
+            <div class="sg-head"><p class="sg-prompt"></p><div class="fm-thumbs" role="group" aria-label="Choose a prompt"></div></div>
+            <div class="sg-rl">
+                <div class="sg-hd"><div><p class="fm-h">Policy trajectories <span class="sg-n"></span></p><small class="sg-lb"><span>noisy latent</span><span class="sg-a">look-ahead</span></small></div><p class="fm-h">Dense rewards from the critic at every denoising step<small class="sg-key"><i class="g"></i>above average<i class="r"></i>below average<i class="m"></i>group average</small></p></div>
+                <div class="sg-rows"><div class="sg-critic"><b>Mentor</b><span>Critic head</span></div></div>
+                <p class="sg-say">Dense rewards judge every step, not only the final image: a correct trajectory can contain weak steps, and a failed one good steps. Steps <b class="g">above the group average</b> are reinforced, steps <b class="r">below it</b> are discouraged.</p>
+            </div>
+            <div class="sg-opd">
+                <p class="fm-h">One trajectory of the policy at the start of training<small>The number is the critic score of each noisy latent. Distillation uses only latents that score at least 0.95.</small></p>
+                <div class="sg-top"></div>
+                <svg class="sg-fork" aria-hidden="true"></svg>
+                <div class="sg-pair">
+                    <figure class="p"><div class="sg-box p"><b>Policy</b><span>student, without guidance</span></div><canvas class="sg-policy" role="img" aria-label="Image that the policy denoises from this latent, before and after training"></canvas><figcaption class="sg-pw">Start of training</figcaption></figure>
+                    <div class="sg-pull"><svg viewBox="0 0 90 34" aria-hidden="true"><path d="M88 12H22V3L2 17l20 14v-9h66z"/></svg><span>Distill</span></div>
+                    <figure class="m"><div class="sg-box m"><b>Mentor</b><span>frozen teacher, with guidance</span></div><canvas class="sg-mentor" role="img" aria-label="Image that the Mentor denoises from the same latent"></canvas><figcaption>Mentor target</figcaption></figure>
+                </div>
+                <p class="sg-say">The composition is already right, but the policy&rsquo;s image is poor. From the same noisy latent, the Mentor denoises to a much better image, and the policy learns to match it step by step.</p>
+            </div>
+            <p class="mt-note">Real rollouts, critic scores and images, sampled with the training settings.</p>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="wrap">
+        <h2>Complementary Roles of RL and OPD</h2>
+        <p class="lead">We train the same SD3.5-M policy with RL only, OPD only, and both. RL alone surpasses the Mentor in composition but degrades image quality. OPD alone approaches the Mentor. Together they surpass it in both.</p>
+        <div class="race" id="race">
+            <div class="race-picks" role="group" aria-label="Choose a prompt"></div>
+            <p class="race-prompt"></p>
+            <div class="race-main">
+                <div class="race-cols">
+                    <div class="race-col" data-run="rl">
+                        <h4><i></i>RL only <span>Mentor as critic</span></h4>
+                        <canvas width="512" height="512" role="img" aria-label="Image generated by the RL only policy at the selected training step"></canvas>
+                        <p class="race-say">Composition surpasses the Mentor, but image quality degrades.</p>
+                    </div>
+                    <div class="race-col" data-run="opd">
+                        <h4><i></i>OPD only <span>Mentor as teacher</span></h4>
+                        <canvas width="512" height="512" role="img" aria-label="Image generated by the OPD only policy at the selected training step"></canvas>
+                        <p class="race-say">Image quality improves, but the policy stops near its Mentor.</p>
+                    </div>
+                    <div class="race-col" data-run="both">
+                        <h4><i></i>RL + OPD <span>FlowMentor</span></h4>
+                        <canvas width="512" height="512" role="img" aria-label="Image generated by the RL + OPD policy at the selected training step"></canvas>
+                        <p class="race-say">Surpasses the Mentor in both composition and quality.</p>
+                    </div>
+                </div>
+                <div class="race-plot"><p class="race-pt">Average on GenEval&#8209;1 during training</p><svg role="img" aria-label="Composition against image quality for the three policies during training, with the Mentor as a fixed point"></svg></div>
+            </div>
+            <div class="race-ctl">
+                <button type="button" class="race-play" aria-label="Play"></button>
+                <div class="race-tl"><input type="range" min="0" max="1" step="0.01" value="0" aria-label="Training step"></div>
+                <div class="race-step"><b></b> training steps</div>
+            </div>
+            <p class="race-note">SD3.5-M trained on GenEval&#8209;1-style prompts; these GenEval&#8209;2 prompts were never seen in training. The plot shows averages over the full GenEval&#8209;1 benchmark, measured every 100 steps.</p>
+        </div>
+    </div>
+</section>
+<section id="student">
+    <div class="wrap">
+        <h2>Learning Beyond the Mentor</h2>
+        <p class="lead">The Mentor recognizes correct compositions that it cannot reliably generate itself. RL reinforces them when the policy finds them, so the policy surpasses its Mentor. On GenEval&#8209;2, FLUX.1-dev trained with FlowMentor reaches 64.5, against 44.1 for its Mentor.</p>
+        <div class="fm" id="st">
+            <div class="fm-thumbs" role="group" aria-label="Choose a prompt"></div>
+            <p class="sg-prompt"></p>
+            <div class="st-grid"></div>
+        </div>
+    </div>
+</section>
+<section id="results">
+    <div class="wrap">
+        <h2>Best on every benchmark, for 98 GPU-hours</h2>
+        <p class="lead">All methods train SD3.5-M. The two strongest alternatives need 10 to 47 times more compute, because they run several reward models or several teachers.</p>
+        <div class="rs-tabs" role="group" aria-label="Benchmark"></div>
+        <div class="bt" role="table" aria-label="Composition and HPSv3 on three benchmarks, and GPU-hours"></div>
+        <h3>FLUX.1-dev before and after FlowMentor</h3>
+        <div class="hr" id="hero"><div class="hr-t"><figure><div class="hr-p"><img src="resources/hero/173_base.webp" alt="FLUX.1-dev: a mushroom under five backpacks" width="512" height="512"><img class="o" src="resources/hero/173_ours.webp" alt="FLUX.1-dev with FlowMentor: a mushroom under five backpacks" width="512" height="512"></div><figcaption>a mushroom under five backpacks</figcaption></figure><figure><div class="hr-p"><img src="resources/hero/263_base.webp" alt="FLUX.1-dev: a plastic horse under a glass raccoon" width="512" height="512"><img class="o" src="resources/hero/263_ours.webp" alt="FLUX.1-dev with FlowMentor: a plastic horse under a glass raccoon" width="512" height="512"></div><figcaption>a plastic horse under a glass raccoon</figcaption></figure><figure><div class="hr-p"><img src="resources/hero/385_base.webp" alt="FLUX.1-dev: four blue cats and a giraffe and a spotted cookie" width="512" height="512"><img class="o" src="resources/hero/385_ours.webp" alt="FLUX.1-dev with FlowMentor: four blue cats and a giraffe and a spotted cookie" width="512" height="512"></div><figcaption>four blue cats and a giraffe and a spotted cookie</figcaption></figure><figure><div class="hr-p"><img src="resources/hero/516_base.webp" alt="FLUX.1-dev: five suitcases, and a green koala under three stone motorcycles" width="512" height="512"><img class="o" src="resources/hero/516_ours.webp" alt="FLUX.1-dev with FlowMentor: five suitcases, and a green koala under three stone motorcycles" width="512" height="512"></div><figcaption>five suitcases, and a green koala under three stone motorcycles</figcaption></figure><figure><div class="hr-p"><img src="resources/hero/621_base.webp" alt="FLUX.1-dev: two yellow kangaroos in front of a yellow pig to the left of a brown koala" width="512" height="512"><img class="o" src="resources/hero/621_ours.webp" alt="FLUX.1-dev with FlowMentor: two yellow kangaroos in front of a yellow pig to the left of a brown koala" width="512" height="512"></div><figcaption>two yellow kangaroos in front of a yellow pig to the left of a brown koala</figcaption></figure></div></div>
+    </div>
+</section>
+<section id="bibtex">
+    <div class="wrap">
+        <h2>BibTeX</h2>
+        <p class="lead">If you find our work useful, please cite both papers. FlowMentor builds on our NeurIPS 2026 paper <a href="https://zeeshank95.github.io/deflowcritic/">DeFlowCritic</a>.</p>
+        <div class="bib"><button type="button" class="copy">Copy</button><pre>@article{khan2026flowmentor,
+  title   = {FlowMentor: A Generative Critic for RL and On-Policy Distillation in Text-to-Image Generation},
+  author  = {Khan, Zeeshan and Yu, Xin and Chen, Shizhe and Schmid, Cordelia},
+  year    = {2026}
+}
+
+@inproceedings{khan2026deflowcritic,
+  title     = {Dense Latent Reward Alignment for Text-to-Image Flow Matching Models},
+  author    = {Khan, Zeeshan and Yu, Xin and Chen, Shizhe and Schmid, Cordelia},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026}
+}</pre></div>
+    </div>
+</section>
+<script type="application/json" id="race-data">{"steps":[0,10,20,30,40,50,60,70,80,90,100,120,140,160,180,200,250,300,350,400,450,500,550,600,650,700,750,800,900,950,1000,1050,1080],"items":[{"id":"346","seed":111346,"prompt":"five cats on top of a suitcase in front of a truck"},{"id":"490","seed":532,"prompt":"a metal dog and a purple truck and five white violins"},{"id":"322","seed":364,"prompt":"four purple candles in front of three elephants"},{"id":"362","seed":103362,"prompt":"three wooden trucks on top of a green elephant"},{"id":"175","seed":217,"prompt":"a bear and four glass horses"},{"id":"203","seed":117203,"prompt":"a glass lion and a bear and four kangaroos"},{"id":"390","seed":432,"prompt":"a brown violin and a red cookie and five croissants"},{"id":"365","seed":114365,"prompt":"three blue koalas behind a brown penguin"}],"curves":{"rl":[[0,49.95,-1.61],[100,74.67,9.82],[200,79.44,9.93],[300,84.77,9.79],[400,86.8,9.84],[500,86.66,9.82],[600,86.81,9.23],[700,90.67,9.33],[800,90.49,8.76],[900,90.99,8.55],[1000,91.88,8.47],[1100,91.3,8.42]],"opd":[[0,49.95,-1.61],[100,66.98,6.33],[200,81.7,9.55],[300,85.62,10.02],[400,87.97,10.17],[500,88.84,10.65],[600,89.12,10.78],[700,88.21,10.69],[800,88.26,10.22],[900,85.56,9.95],[1000,86.66,9.86],[1080,86.47,9.72]],"both":[[0,49.95,-1.61],[100,77.55,9.45],[200,84.09,10.38],[300,85.71,10.46],[400,88.61,10.83],[500,91.18,10.59],[600,92.84,10.54],[700,93.24,10.86],[800,92.86,10.9],[900,94.76,10.71],[1000,94.84,10.75],[1050,94.71,11.32],[1080,94.89,11.43]]},"mentor":[90.05,10.03]}</script>
+<script type="application/json" id="inside-data">{"t":[240,300,380,460,540,620,700],"items":[{"id":652,"caption":"five raccoons under four sparkling penguins, and seven purple motorcycles","words":[["five",0,4],["raccoons",5,13],["under",14,19],["four",20,24],["sparkling",25,34],["penguins",35,43],["seven",49,54],["purple",55,61],["motorcycles",62,73]],"edits":[[0,"three"],[1,"cats"],[2,"on top of"],[3,"six"],[6,"five"],[7,"green"],[8,"bicycles"]],"s":[[0.822,0.471,0.109,0.662,0.544,0.503,0.617,0.131],[0.866,0.472,0.108,0.687,0.549,0.474,0.649,0.123],[0.923,0.467,0.108,0.692,0.526,0.442,0.675,0.121],[0.958,0.492,0.104,0.701,0.507,0.428,0.684,0.171],[0.926,0.538,0.163,0.699,0.477,0.405,0.675,0.282],[0.904,0.602,0.459,0.694,0.465,0.434,0.647,0.396],[0.917,0.723,0.612,0.748,0.513,0.549,0.636,0.645]]},{"id":451,"caption":"a cow to the left of four flamingos, and three yellow dogs","words":[["cow",2,5],["to the left of",6,20],["four",21,25],["flamingos",26,35],["three",41,46],["yellow",47,53],["dogs",54,58]],"edits":[[0,"horse"],[1,"to the right of"],[2,"two"],[3,"penguins"],[4,"five"],[5,"black"],[6,"cats"]],"s":[[0.777,0.112,0.59,0.452,0.098,0.414,0.604,0.106],[0.82,0.11,0.556,0.443,0.093,0.411,0.598,0.107],[0.859,0.109,0.56,0.447,0.096,0.413,0.592,0.107],[0.928,0.111,0.586,0.452,0.099,0.43,0.599,0.107],[0.92,0.114,0.588,0.445,0.096,0.458,0.609,0.108],[0.781,0.133,0.562,0.42,0.09,0.478,0.606,0.108],[0.727,0.289,0.59,0.378,0.09,0.481,0.59,0.12]]},{"id":510,"caption":"five green bears under a metal bicycle, and seven guitars","words":[["five",0,4],["green",5,10],["bears",11,16],["under",17,22],["metal",25,30],["bicycle",31,38],["seven",44,49],["guitars",50,57]],"edits":[[0,"three"],[1,"brown"],[2,"dogs"],[3,"on top of"],[4,"wooden"],[5,"car"],[6,"four"],[7,"violins"]],"s":[[0.867,0.473,0.681,0.122,0.72,0.673,0.098,0.269,0.384],[0.841,0.473,0.679,0.113,0.718,0.665,0.098,0.271,0.242],[0.926,0.472,0.684,0.11,0.728,0.668,0.096,0.276,0.204],[0.965,0.493,0.702,0.138,0.748,0.675,0.097,0.288,0.199],[0.992,0.526,0.714,0.531,0.79,0.692,0.099,0.289,0.207],[0.991,0.596,0.712,0.93,0.771,0.708,0.1,0.257,0.235],[0.977,0.766,0.706,0.924,0.828,0.764,0.099,0.311,0.555]]},{"id":764,"caption":"two stone motorcycles behind six green rabbits behind a black violin","words":[["two",0,3],["stone",4,9],["motorcycles",10,21],["behind",22,28],["six",29,32],["green",33,38],["rabbits",39,46],["behind",47,53],["black",56,61],["violin",62,68]],"edits":[[0,"three"],[1,"wooden"],[2,"cars"],[3,"in front of"],[4,"four"],[5,"white"],[6,"cats"],[8,"red"],[9,"guitar"]],"s":[[0.739,0.685,0.61,0.123,0.458,0.475,0.647,0.107,0.597,0.588],[0.772,0.676,0.592,0.112,0.493,0.509,0.655,0.106,0.614,0.621],[0.783,0.674,0.581,0.117,0.544,0.514,0.657,0.105,0.616,0.64],[0.799,0.689,0.594,0.113,0.596,0.51,0.657,0.104,0.635,0.655],[0.807,0.705,0.619,0.105,0.617,0.522,0.654,0.106,0.642,0.687],[0.789,0.716,0.629,0.102,0.628,0.552,0.642,0.185,0.646,0.687],[0.759,0.7,0.645,0.104,0.638,0.589,0.644,0.466,0.64,0.691]]},{"id":471,"caption":"a donut to the right of four cats, and six brown chairs","words":[["donut",2,7],["to the right of",8,23],["four",24,28],["cats",29,33],["six",39,42],["brown",43,48],["chairs",49,55]],"edits":[[0,"cookie"],[1,"to the left of"],[2,"three"],[3,"dogs"],[4,"four"],[5,"white"]],"s":[[0.99,0.227,0.687,0.778,0.149,0.478,0.684],[0.998,0.25,0.7,0.896,0.135,0.478,0.704],[0.999,0.247,0.71,0.954,0.155,0.44,0.705],[0.999,0.298,0.713,0.968,0.164,0.404,0.71],[0.999,0.396,0.713,0.912,0.321,0.384,0.71],[0.999,0.548,0.715,0.869,0.556,0.408,0.713],[0.999,0.694,0.735,0.839,0.818,0.457,0.718]]},{"id":606,"caption":"a checkered bird, and seven striped trucks under five striped monkeys","words":[["checkered",2,11],["bird",12,16],["seven",22,27],["striped",28,35],["trucks",36,42],["under",43,48],["five",49,53],["striped",54,61],["monkeys",62,69]],"edits":[[2,"five"],[3,"black"],[5,"on top of"],[6,"three"],[7,"checkered"],[8,"bears"]],"s":[[0.865,0.488,0.642,0.658,0.55,0.857,0.154],[0.932,0.476,0.657,0.654,0.537,0.896,0.13],[0.951,0.478,0.667,0.659,0.516,0.876,0.129],[0.948,0.489,0.663,0.653,0.505,0.831,0.169],[0.912,0.498,0.653,0.648,0.496,0.817,0.485],[0.79,0.496,0.591,0.618,0.451,0.717,0.71],[0.729,0.511,0.551,0.56,0.429,0.683,0.688]]},{"id":543,"caption":"two rabbits, and three guitars to the right of six plastic penguins","words":[["two",0,3],["rabbits",4,11],["three",17,22],["guitars",23,30],["to the right of",31,46],["six",47,50],["plastic",51,58],["penguins",59,67]],"edits":[[1,"cats"],[2,"two"],[3,"violins"],[4,"to the left of"],[5,"four"],[7,"ducks"]],"s":[[0.703,0.109,0.501,0.227,0.606,0.475,0.262],[0.749,0.108,0.528,0.165,0.641,0.462,0.17],[0.824,0.107,0.562,0.106,0.658,0.472,0.142],[0.884,0.106,0.605,0.096,0.66,0.488,0.142],[0.923,0.102,0.608,0.088,0.646,0.535,0.135],[0.852,0.111,0.58,0.089,0.627,0.559,0.116],[0.802,0.551,0.636,0.112,0.635,0.617,0.118]]}]}</script>
+<script type="application/json" id="signals-data">{"items": [{"id": "cats", "prompt": "five cats on top of a suitcase in front of a truck", "lo": 0.4, "rl": [{"id": 3, "ok": 1, "say": "five cats", "s": [0.689, 0.954, 0.989, 0.988, 0.981, 0.988, 0.987, 0.944]}, {"id": 19, "ok": 1, "say": "five cats", "s": [0.599, 0.544, 0.826, 0.997, 0.977, 0.997, 0.998, 0.997]}, {"id": 1, "ok": 0, "say": "seven cats", "s": [0.99, 0.597, 0.665, 0.589, 0.659, 0.589, 0.55, 0.532]}, {"id": 21, "ok": 0, "say": "nine cats", "s": [0.857, 0.492, 0.433, 0.641, 0.725, 0.641, 0.505, 0.476]}], "mean": [0.782, 0.803, 0.813, 0.835, 0.845, 0.835, 0.807, 0.77], "opd": {"prompt": "three yellow penguins", "s": [0.97, 0.772, 0.632, 0.686, 0.729, 0.686, 0.668, 0.644], "picks": [1]}}, {"id": "koalas", "prompt": "three blue koalas behind a brown penguin", "lo": 0.4, "rl": [{"id": 13, "ok": 1, "say": "three koalas", "s": [0.993, 1.0, 0.999, 0.999, 0.999, 0.999, 0.999, 0.98]}, {"id": 6, "ok": 1, "say": "three koalas", "s": [0.708, 0.74, 0.989, 0.993, 0.93, 0.993, 0.998, 0.994]}, {"id": 20, "ok": 0, "say": "five koalas", "s": [1.0, 1.0, 0.693, 0.53, 0.521, 0.53, 0.536, 0.519]}, {"id": 3, "ok": 0, "say": "two koalas", "s": [0.967, 0.836, 0.745, 0.768, 0.792, 0.768, 0.773, 0.894]}], "mean": [0.938, 0.942, 0.935, 0.913, 0.941, 0.913, 0.903, 0.907], "opd": {"prompt": "three glass rabbits", "s": [0.988, 0.918, 0.011, 0.009, 0.306, 0.009, 0.006, 0.006], "picks": [1]}}, {"id": "bluecats", "prompt": "four blue cats and a giraffe and a spotted cookie", "lo": 0.4, "rl": [{"id": 20, "ok": 1, "say": "four cats", "s": [0.746, 0.789, 0.997, 0.993, 0.952, 0.993, 0.998, 0.996]}, {"id": 12, "ok": 1, "say": "four cats", "s": [0.535, 0.984, 0.87, 0.997, 0.991, 0.997, 0.997, 0.993]}, {"id": 13, "ok": 0, "say": "seven cats", "s": [0.89, 0.589, 0.608, 0.576, 0.669, 0.576, 0.549, 0.53]}, {"id": 0, "ok": 0, "say": "too many cats", "s": [0.945, 0.962, 0.584, 0.599, 0.623, 0.599, 0.514, 0.494]}], "mean": [0.738, 0.772, 0.792, 0.789, 0.785, 0.789, 0.759, 0.762], "opd": {"prompt": "two blue horses", "s": [0.987, 0.668, 0.64, 0.62, 0.868, 0.62, 0.197, 0.106], "picks": [1]}}]}</script>
+<script src="resources/net.js"></script>
+<script src="resources/teaser.js"></script>
+<script src="resources/train.js"></script>
+<script src="resources/inside.js"></script>
+<script src="resources/signals.js"></script>
+<script src="resources/sections.js"></script>
+<script src="resources/race.js"></script>
+<script src="resources/results.js"></script>
+<script src="resources/compare.js"></script>
+<script src="resources/mode.js"></script>
+</body>
+</html>

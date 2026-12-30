@@ -1,0 +1,11 @@
+/* results: the main table */
+.rs-tabs { display: none; }
+.bt { max-width: 1080px; margin: 30px auto 0; }
+.bt-h, .bt-r { display: grid; grid-template-columns: minmax(0, 2.35fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.1fr); align-items: center; text-align: center; } .bt-h > div:first-child, .bt-r > div:first-child { text-align: left; }
+.bt-g { grid-column: span 2; padding: 0 12px; font-size: 18.5px; font-weight: 700; } .bt-g.h { grid-column: auto; } .bt-g span { display: block; padding-bottom: 7px; border-bottom: 1.5px solid var(--rule); }
+.bt-h.s { color: var(--muted); font-size: 14.5px; font-weight: 500; padding: 7px 0 10px; border-bottom: 1.5px solid var(--ink); }
+.bt-r { min-height: 48px; font-size: 18px; } .bt-r > div:first-child { font-weight: 600; font-size: 17.5px; line-height: 1.25; } .bt-r small { display: none; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.bt-c b { font-variant-numeric: tabular-nums; font-weight: 450; color: var(--ink-2); } .bt-c.one b { font-weight: 800; color: var(--ink); } .bt-c.two b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.bt-r.z { border-bottom: 1px solid var(--line); margin-bottom: 4px; } .bt-r.z > div, .bt-r.z b { color: var(--muted); font-weight: 500; }
+.bt-r.o { background: var(--row); border-radius: 12px; min-height: 60px; margin: 8px -16px 0; padding: 0 16px; } .bt-r.o > div:first-child { color: var(--accent); font-size: 21px; font-weight: 800; } .bt-r.o b { color: var(--accent); font-size: 20px; font-weight: 800; }
+@media (max-width: 1000px) { .rs-tabs { display: flex; } .bt { margin-top: 8px; } .bt-h, .bt-r { grid-template-columns: minmax(0, 1.5fr) 1fr 1fr; } .bt-h:not(.s), .bt .h { display: none; } .bt-r { min-height: 54px; } .bt-r small { display: block; } .bt[data-b="1"] :is(.b2, .b3), .bt[data-b="2"] :is(.b1, .b3), .bt[data-b="3"] :is(.b1, .b2) { display: none; } .bt-r.o { margin-inline: -8px; padding-inline: 8px; } .bt-r > div:first-child { font-size: 15.5px; } .bt-r.o > div:first-child { font-size: 18px; } }

@@ -57,7 +57,7 @@ Before my PhD, I completed a Master's by Research at <a href="http://cvit.iiit.a
 ### Publications
 ****
 
-{% for publi in site.data.publist limit:12 %}
+{% for publi in site.data.publist limit:13 %}
 
 <div class="col-sm-11 clearfix">
  <div class="well">

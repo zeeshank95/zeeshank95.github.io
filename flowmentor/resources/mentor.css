@@ -1,0 +1,38 @@
+/* shared dark panel of the Mentor scenes */
+.fm {
+    background: var(--bg); color: var(--tx); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px 20px; }
+:where(.fm button) { font: inherit; color: inherit; } .fm canvas { display: block; }
+.fm button:focus-visible, .fm input:focus-visible { outline: 2px solid var(--both); outline-offset: 3px; }
+.fm-thumbs { display: flex; gap: 8px; margin: -4px -4px 12px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.fm-thumb { flex: none; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 10px; background: var(--bg2); overflow: hidden; cursor: pointer; opacity: .5; transition: opacity .2s; }
+.fm-thumb img { display: block; width: 100%; height: 100%; } .fm-thumb:hover { opacity: .9; } .fm-thumb.on { opacity: 1; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tx); }
+.fm-h { font-size: 17px; font-weight: 700; line-height: 1.25; margin: 0; } .fm-sub { font-size: 14px; color: var(--tx2); line-height: 1.4; margin: 2px 0 0; }
+.fm-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 22px; margin: 0; background: none; cursor: pointer; }
+.fm-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--tx) var(--p, 0%), var(--ln) var(--p, 0%)); }
+.fm-range::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--tx) var(--p, 0%), var(--ln) var(--p, 0%)); }
+.fm-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--tx); border: 0; }
+.fm-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--tx); border: 0; }
+
+/* scene 1: one network, two answers */
+.mt-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr) 372px; align-items: stretch; }
+.mt-in { display: flex; flex-direction: column; } .mt-in canvas { width: 100%; aspect-ratio: 1; border-radius: 12px; background: var(--bg2); margin-top: 9px; }
+.mt-noise { display: flex; justify-content: space-between; font-size: 13px; color: var(--tx2); margin: 12px 0 2px; }
+.mt-cap { margin: auto 0 0; padding: 12px 14px; border-radius: 12px; background: #2a2636; font: italic 20px/1.3 "Times New Roman", Times, serif; min-height: 5.1em; }
+.mt-cap small { display: block; font: 600 12.5px/1.3 "Inter", sans-serif; color: var(--tx2); margin-bottom: 5px; }
+.mt-net { position: relative; min-height: 500px; } .mt-net canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mt-out { display: grid; grid-template-rows: auto 1fr; gap: 16px; }
+.mt-card { border-radius: 14px; background: var(--bg2); padding: 14px 16px; box-shadow: inset 3px 0 0 var(--c); }
+.mt-card.c { --c: var(--rl); } .mt-card.g { --c: var(--opd); display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 14px; align-items: center; }
+.mt-card .fm-h { color: var(--c); } .mt-card.g canvas { width: 100%; aspect-ratio: 1; border-radius: 10px; background: #100e16; }
+.mt-row { display: grid; grid-template-columns: 1fr 3em; gap: 4px 10px; align-items: center; margin-top: 11px; font-size: 14px; line-height: 1.3; color: var(--tx2); }
+.mt-row b { font-size: 19px; font-weight: 700; color: var(--tx); text-align: right; font-variant-numeric: tabular-nums; grid-row: 1 / 3; grid-column: 2; }
+.mt-row .bar { height: 7px; border-radius: 4px; background: var(--ln); overflow: hidden; } .mt-row .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--rl); }
+.mt-row.now { color: var(--tx); } mark { background: none; color: var(--rl); font-weight: 700; } .mt-cap mark { font-weight: 400; border-bottom: 2px solid var(--rl); }
+.mt-note { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--tx3); }
+@media (max-width: 1100px) { .mt-grid { grid-template-columns: 210px minmax(0, 1fr) 320px; } .mt-card.g { grid-template-columns: 1fr 150px; } }
+@media (max-width: 900px) {
+    .fm { padding: 16px 12px 14px; border-radius: 14px; } .mt-grid { grid-template-columns: 1fr; } .mt-in { display: grid; grid-template-columns: 46% 1fr; gap: 0 12px; } .mt-in > div:first-child { grid-row: 1 / 3; } .mt-in canvas { margin-top: 7px; }
+    .mt-cap { font-size: 17px; margin: 0; } .mt-net { min-height: 330px; } .mt-out { gap: 10px; } .mt-card.g { grid-template-columns: 1fr 44%; } .fm-thumb { width: 50px; height: 50px; }
+}
+
+/* scene 2: one Mentor, two signals */

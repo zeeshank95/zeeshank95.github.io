@@ -1,0 +1,20 @@
+/* opening comparison */
+.te { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 20px; text-align: left; }
+.te-top { display: flex; align-items: center; gap: 18px; min-height: 42px; grid-column: 1 / -1; } .te-prompt { font: italic 25px/1.2 "Times New Roman", Times, serif; margin: 0; text-wrap: balance; }
+.te-thumbs { display: flex; gap: 6px; flex: none; } .te-thumbs button { width: 38px; height: 38px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; opacity: .5; cursor: pointer; background: var(--bg2); } .te-thumbs img { display: block; width: 100%; height: 100%; } .te-thumbs button.on { opacity: 1; box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--ink); } .te-thumbs button:hover { opacity: 1; } .te-thumbs button:focus-visible { outline: 2px solid #cf4fee; outline-offset: 4px; }
+.te-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; } .te-f { margin: 0; transition: opacity .25s; } .te-f figcaption { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; line-height: 1.25; display: flex; align-items: center; gap: 7px; } .te-f figcaption i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.te-p { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg2); } .te-p img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .te-p img.on { opacity: 1; } .te-f.ours .te-p { box-shadow: 0 0 0 4px #cf4fee; }
+.te-p span { position: absolute; left: 9px; bottom: 9px; border-radius: 999px; padding: 3px 11px; background: rgba(30, 25, 42, .84); font-size: 14px; font-weight: 700; line-height: 1.4; color: #fff; } .te-p span:empty { display: none; }
+.te-plot svg { display: block; width: 100%; height: auto; } .te-plot text { font-family: "Inter", sans-serif; } .te-g { transition: opacity .25s; } .te-t text { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; } .te-g.opd .te-t text { stroke: none; }
+.te.dim .te-f:not(.hot), .te.dim .te-g:not(.hot) { opacity: .28; }
+.te-l { stroke-dasharray: 1; } .te-b { transition: none; }
+@media (prefers-reduced-motion: no-preference) { .te.go .te-l { animation: te-l 1.1s cubic-bezier(.5, 0, .2, 1) .3s both; } .te.go .te-b { animation: te-b .6s cubic-bezier(.3, 0, .2, 1.25) 1.2s both; } .te.go .te-h, .te.go .te-t { animation: te-f .4s 1.35s both; } .te.go .ours .te-l { animation-delay: 1.5s; } .te.go .ours .te-b { animation-delay: 2.4s; } .te.go .ours .te-h, .te.go .ours .te-t { animation-delay: 2.5s; } }
+@keyframes te-l { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } @keyframes te-b { from { transform: scale(0); } to { transform: scale(1); } } @keyframes te-f { from { opacity: 0; } to { opacity: 1; } }
+.te-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; margin-top: 14px; } .te-two figure { margin: 0; display: flex; flex-direction: column; } .te-two figcaption { font-size: 19px; font-weight: 700; margin-bottom: 12px; } .te-two .rk { flex: 1; align-content: space-evenly; width: 100%; max-width: none; margin: 0; gap: 7px; } .te-two .rk-r { grid-template-columns: 224px 1fr; gap: 12px; font-size: 15px; } .te-two .rk-b { height: 28px; } .te-two .rk-b b { line-height: 28px; }
+@media (max-width: 900px) { .te-two { grid-template-columns: minmax(0, 1fr); gap: 30px; } .te-two .rk-r { grid-template-columns: 132px 1fr; font-size: 13.5px; } }
+.te-n { margin: 12px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--muted); }
+/* phone: the prompt takes the first of six cells */
+@media (max-width: 700px) { .te { gap: 22px; } .te-grid { grid-template-columns: 1fr 1fr; gap: 12px 10px; } .te-top { grid-column: auto; flex-direction: column-reverse; align-items: flex-start; justify-content: center; gap: 14px; } .te-prompt { font-size: 22px; } .te-thumbs { gap: 5px; } .te-thumbs button { width: 29px; height: 29px; border-radius: 7px; } .te-p span { font-size: 12.5px; left: 6px; bottom: 6px; padding: 2px 9px; } }
+
+@media (max-width: 900px) { .te-gain { display: none; } }
+@media (min-width: 901px) { .te-two .rk-b { margin-right: 58px; } }

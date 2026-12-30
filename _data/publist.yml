@@ -1,3 +1,17 @@
+- title: 'FlowMentor: A Generative Critic for RL and On-Policy Distillation in Text-to-Image Generation'
+  image: flowmentor.jpg
+  description: FlowMentor trains text-to-image flow matching models with a single latent generative critic, the Mentor. The Mentor scores noisy latents to give dense rewards for RL, and its own denoising predictions are the targets for on-policy distillation. Unifying the two signals improves both composition and image quality, achieving state-of-the-art results on SD3.5-Medium and FLUX.1-dev.
+  authors: <b>Zeeshan Khan</b>, Xin Yu, <a href="https://cshizhe.github.io">Shizhe Chen</a>, <a href="https://cordeliaschmid.github.io">Cordelia Schmid</a>
+  venue: <i>Preprint, 2026</i>
+  number_link: 2
+  link1:
+    url: https://zeeshank95.github.io/flowmentor/
+    display: Project Page
+  link2:
+    url: https://github.com/zeeshank95/FlowMentor
+    display: Code (Github)
+
+
 - title: 'PACE-GRPO: Rethinking Exploration in Online RL with Diffusion-Based Robot Policies'
   image: pacegrpo.jpg
   description: "PACE-GRPO is a critic-free online RL framework that post-trains diffusion- and flow-based robot policies from task success alone, with structured exploration along three axes: output-space perturbation, temporally coherent perturbation and windowed exploration. It improves Cosmos Policy and π<sub>0.5</sub> on RoboCasa, LIBERO-Plus and DexSuite, and the gains carry over to a real UR5."
